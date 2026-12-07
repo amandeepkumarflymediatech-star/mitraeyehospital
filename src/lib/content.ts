@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { PageData, PageIndexEntry, PagesIndexFile, SiteConfig } from '@/types/site';
 import { getDeletedRoutes, getPageFromMysql, listDbPagesMeta } from '@/lib/db';
 import { injectBlogCardsIntoArchiveHtml } from '@/lib/blog-template';
+import { applyDynamicFaqsToPage } from '@/lib/faqs-db';
 
 const ROOT_DIR = process.cwd();
 
@@ -165,5 +166,5 @@ export async function resolvePageData(routePath: string): Promise<PageData | nul
     }
   }
 
-  return basePage;
+  return applyDynamicFaqsToPage(basePage);
 }

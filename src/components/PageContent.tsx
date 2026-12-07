@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 interface PageContentProps {
@@ -24,10 +24,13 @@ declare global {
 function buildSafeYouTubeEmbedUrl(rawUrl: string): string {
   const cleaned = rawUrl.replace(/&amp;/g, '&').trim();
   try {
-    const u = new URL(cleaned, window.location.origin);
+    const u = new URL(cleaned, 'https://www.mitraeyehospital.com');
     if (/youtube\.com$|youtube-nocookie\.com$/i.test(u.hostname)) {
-      if (u.searchParams.get('enablejsapi') === '1' && !u.searchParams.get('origin')) {
-        u.searchParams.set('origin', window.location.origin);
+      // Remove enablejsapi=1 (site does not use YT.Player JS API and enablejsapi without matching origin triggers Error 153)
+      u.searchParams.delete('enablejsapi');
+      u.searchParams.delete('origin');
+      if (!u.searchParams.has('rel')) {
+        u.searchParams.set('rel', '0');
       }
       return u.toString();
     }
@@ -37,9 +40,58 @@ function buildSafeYouTubeEmbedUrl(rawUrl: string): string {
   }
 }
 
+/**
+ * Normalizes YouTube iframes and data-embed attributes synchronously (both SSR and client)
+ * so the browser never initiates an iframe request without referrerpolicy="strict-origin-when-cross-origin"
+ * or with unconfigured enablejsapi=1 (YouTube Error 153).
+ */
+function normalizeEmbedHtml(rawHtml: string): string {
+  if (!rawHtml) return rawHtml;
+
+  let out = rawHtml.replace(
+    /data-embed=(["'])(https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[^"']+)\1/gi,
+    (_m, q: string, url: string) => `data-embed=${q}${buildSafeYouTubeEmbedUrl(url)}${q}`
+  );
+
+  out = out.replace(/<iframe\b([^>]*)>/gi, (full, attrs: string) => {
+    if (!/youtube(?:-nocookie)?\.com\/embed\//i.test(attrs)) {
+      return full;
+    }
+
+    let nextAttrs = attrs.replace(
+      /\bsrc=(["'])(https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[^"']+)\1/i,
+      (_m, q: string, url: string) => `src=${q}${buildSafeYouTubeEmbedUrl(url).replace(/&/g, '&amp;')}${q}`
+    );
+
+    if (!/\breferrerpolicy=/i.test(nextAttrs)) {
+      nextAttrs += ' referrerpolicy="strict-origin-when-cross-origin"';
+    } else {
+      nextAttrs = nextAttrs.replace(
+        /\breferrerpolicy=(["'])[^"']*\1/i,
+        'referrerpolicy="strict-origin-when-cross-origin"'
+      );
+    }
+
+    if (/\ballow=/i.test(nextAttrs)) {
+      nextAttrs = nextAttrs.replace(
+        /\ballow=(["'])[^"']*\1/i,
+        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+      );
+    } else {
+      nextAttrs +=
+        ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"';
+    }
+
+    return `<iframe${nextAttrs}>`;
+  });
+
+  return out;
+}
+
 export function PageContent({ html, jsonLd }: PageContentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const safeHtml = useMemo(() => normalizeEmbedHtml(html), [html]);
 
   useEffect(() => {
     const root = containerRef.current;
@@ -60,23 +112,6 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
       }
     });
 
-    // Configure any static YouTube iframes (e.g. #spotlightIframe on /videos/) for Error 153 compliance
-    root.querySelectorAll<HTMLIFrameElement>('iframe[src*="youtube.com"], iframe[src*="youtube-nocookie.com"]').forEach((ifr) => {
-      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      ifr.setAttribute(
-        'allow',
-        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-      );
-      ifr.setAttribute('allowfullscreen', 'true');
-      const currentSrc = ifr.getAttribute('src');
-      if (currentSrc) {
-        const safeSrc = buildSafeYouTubeEmbedUrl(currentSrc);
-        if (safeSrc !== currentSrc) {
-          ifr.setAttribute('src', safeSrc);
-        }
-      }
-    });
-
     // Global handlers for /videos/ page inline onclick attributes
     window.playInSpotlight = (videoId: string, title: string) => {
       const iframe = document.getElementById('spotlightIframe') as HTMLIFrameElement | null;
@@ -88,9 +123,7 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
           'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
         );
         iframe.setAttribute('allowfullscreen', 'true');
-        iframe.src = buildSafeYouTubeEmbedUrl(
-          `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&autoplay=1&enablejsapi=1`
-        );
+        iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&autoplay=1`;
       }
       if (titleEl) {
         titleEl.innerText = title;
@@ -107,7 +140,7 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
       });
     };
 
-    // Lazy YouTube click handler
+    // Lazy YouTube click handler (set referrerpolicy BEFORE src)
     const onLazyClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const box = target?.closest('.lazy-yt-wrapper') as HTMLElement | null;
@@ -116,15 +149,15 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
       if (!embedUrl) return;
       const title = box.getAttribute('data-title') || 'Video';
       const ifr = document.createElement('iframe');
-      ifr.setAttribute('src', buildSafeYouTubeEmbedUrl(embedUrl));
-      ifr.setAttribute('title', title);
       ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      ifr.setAttribute('title', title);
       ifr.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;');
       ifr.setAttribute(
         'allow',
         'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
       );
       ifr.setAttribute('allowfullscreen', 'true');
+      ifr.setAttribute('src', buildSafeYouTubeEmbedUrl(embedUrl));
       box.parentNode?.replaceChild(ifr, box);
     };
     root.addEventListener('click', onLazyClick);
@@ -136,7 +169,6 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
 
       const $root = $(root);
 
-      // Owl Carousels (only if not yet initialized)
       const carouselConfigs: Array<[string, Record<string, unknown>]> = [
         [
           '.banner-carousel',
@@ -272,7 +304,7 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
 
     const timer = window.setTimeout(initWidgets, 60);
 
-    // Render Turnstile widgets once API is loaded (supports client navigation & custom NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+    // Render Turnstile widgets once API is loaded
     const configuredSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
     const renderTurnstileWidgets = () => {
       const ts = window.turnstile;
@@ -285,7 +317,7 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
           try {
             ts.render(el);
           } catch {
-            // ignore if already rendered by auto-init
+            // ignore
           }
         }
       });
@@ -308,7 +340,7 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
       if (tsPoll) window.clearInterval(tsPoll);
       root.removeEventListener('click', onLazyClick);
     };
-  }, [html, pathname]);
+  }, [safeHtml, pathname]);
 
   return (
     <>
@@ -319,7 +351,7 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
-      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: safeHtml }} />
     </>
   );
 }

@@ -11,6 +11,7 @@
     "db:seed": "node scripts/seed-mysql.mjs"
   },
   "dependencies": {
+    "ckeditor5": "^49.2.0",
     "mysql2": "^3.26.1",
     "next": "^15.3.0",
     "nodemailer": "^10.6.4",

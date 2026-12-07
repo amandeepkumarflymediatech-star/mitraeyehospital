@@ -136,6 +136,21 @@ async function main() {
       \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (\`setting_key\`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS \`faqs\` (
+      \`id\` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+      \`question\` VARCHAR(512) NOT NULL,
+      \`answer_html\` TEXT NOT NULL,
+      \`category\` VARCHAR(100) NOT NULL DEFAULT 'General',
+      \`show_on_home\` TINYINT(1) NOT NULL DEFAULT 1,
+      \`show_on_faqs_page\` TINYINT(1) NOT NULL DEFAULT 1,
+      \`is_active\` TINYINT(1) NOT NULL DEFAULT 1,
+      \`sort_order\` INT NOT NULL DEFAULT 0,
+      \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (\`id\`),
+      INDEX \`idx_faqs_active_order\` (\`is_active\`, \`sort_order\`, \`id\`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
 
   // Seed site-config.json
@@ -235,6 +250,20 @@ async function main() {
     mediaCount++;
   }
   console.log(`Seeded ${mediaCount} media assets.`);
+
+  // Seed default FAQs if table is empty
+  const [faqCntRows] = await conn.query(`SELECT COUNT(*) AS cnt FROM \`faqs\``);
+  if (Number(faqCntRows[0]?.cnt || 0) === 0) {
+    const defaultFaqs = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src', 'data', 'default-faqs.json'), 'utf8'));
+    for (const f of defaultFaqs) {
+      await conn.execute(
+        `INSERT INTO \`faqs\` (question, answer_html, category, show_on_home, show_on_faqs_page, is_active, sort_order)
+         VALUES (?, ?, 'General', ?, ?, 1, ?)`,
+        [f.question, f.answerHtml, f.showOnHome ? 1 : 0, f.showOnFaqsPage ? 1 : 0, f.sortOrder]
+      );
+    }
+    console.log(`Seeded ${defaultFaqs.length} FAQs.`);
+  }
 
   await conn.end();
   console.log('MySQL seed complete!');
