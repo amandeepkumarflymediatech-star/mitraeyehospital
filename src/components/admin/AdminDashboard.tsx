@@ -1,8 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import type { PageData } from '@/types/site';
 import type { EditableSiteSettings } from '@/lib/db';
+
+const BlogCkEditor = dynamic(() => import('@/components/admin/BlogCkEditor'), {
+  ssr: false,
+  loading: () => (
+    <div style={{ padding: 16, border: '1px solid #CBD5E1', borderRadius: 10, color: '#64748B', fontSize: 13 }}>
+      Loading CKEditor 5...
+    </div>
+  ),
+});
 
 interface AdminDashboardProps {
   initialAuthenticated: boolean;
@@ -16,10 +26,34 @@ type NavSection =
   | 'pages-blog'
   | 'pages-service'
   | 'pages-primary'
+  | 'seo-manager'
+  | 'faqs'
   | 'scripts'
   | 'settings'
   | 'seo-files'
   | 'inquiries';
+
+interface SeoListItem {
+  routePath: string;
+  decodedPath: string;
+  category: string;
+  title: string;
+  metaDescription: string;
+  ogImage: string | null;
+  source: 'mysql' | 'json';
+  updatedAt?: string;
+}
+
+interface FaqAdminItem {
+  id: number;
+  question: string;
+  answerHtml: string;
+  category: string;
+  showOnHome: boolean;
+  showOnFaqsPage: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
 
 interface PageListItem {
   routePath: string;
@@ -75,6 +109,8 @@ const SECTION_TITLES: Record<NavSection, string> = {
   'pages-blog': 'Blogs & Medical Articles',
   'pages-service': 'Specialty Service Pages',
   'pages-primary': 'Primary Hospital Pages',
+  'seo-manager': 'SEO Manager (Create, Read, Update, Delete)',
+  faqs: 'Dynamic FAQs Manager (Home & /faqs/)',
   scripts: 'Global Header & Footer Scripts',
   settings: 'Dynamic Site Info & Social Links',
   'seo-files': 'Dynamic Sitemap, Robots & LLMs.txt',
@@ -294,6 +330,37 @@ export function AdminDashboard({
   const [inquiryTypeFilter, setInquiryTypeFilter] = useState<'all' | 'booking' | 'contact'>('all');
   const [inquirySearch, setInquirySearch] = useState('');
 
+  // SEO Manager state (/api/admin/seo)
+  const [seoQuery, setSeoQuery] = useState('');
+  const [seoPage, setSeoPage] = useState(1);
+  const [seoPageSize, setSeoPageSize] = useState(7);
+  const [seoTotal, setSeoTotal] = useState(0);
+  const [seoTotalPages, setSeoTotalPages] = useState(1);
+  const [seoItems, setSeoItems] = useState<SeoListItem[]>([]);
+  const [seoLoading, setSeoLoading] = useState(false);
+
+  // Dynamic FAQs state (/api/admin/faqs)
+  const [faqQuery, setFaqQuery] = useState('');
+  const [faqPage, setFaqPage] = useState(1);
+  const [faqPageSize, setFaqPageSize] = useState(6);
+  const [faqTotal, setFaqTotal] = useState(0);
+  const [faqTotalPages, setFaqTotalPages] = useState(1);
+  const [faqItems, setFaqItems] = useState<FaqAdminItem[]>([]);
+  const [faqLoading, setFaqLoading] = useState(false);
+  const [faqModalOpen, setFaqModalOpen] = useState(false);
+  const [faqSaving, setFaqSaving] = useState(false);
+  const [faqError, setFaqError] = useState('');
+  const [faqForm, setFaqForm] = useState({
+    id: 0,
+    question: '',
+    answerHtml: '<p></p>',
+    category: 'General',
+    sortOrder: 0,
+    showOnHome: true,
+    showOnFaqsPage: true,
+    isActive: true,
+  });
+
   const showToast = (type: 'ok' | 'err', text: string) => {
     setToast({ type, text });
     setTimeout(() => setToast(null), 5000);
@@ -417,6 +484,58 @@ export function AdminDashboard({
     fetchScripts();
     fetchSettings();
   }, [authenticated, fetchScripts, fetchSettings]);
+
+  const fetchSeoList = useCallback(async () => {
+    setSeoLoading(true);
+    try {
+      const res = await fetch(
+        `/api/admin/seo?q=${encodeURIComponent(seoQuery)}&page=${seoPage}&pageSize=${seoPageSize}`
+      );
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        setSeoItems(data.items || []);
+        setSeoTotal(data.total || 0);
+        setSeoTotalPages(data.totalPages || 1);
+      }
+    } finally {
+      setSeoLoading(false);
+    }
+  }, [seoQuery, seoPage, seoPageSize]);
+
+  const fetchFaqsList = useCallback(async () => {
+    setFaqLoading(true);
+    try {
+      const res = await fetch(
+        `/api/admin/faqs?q=${encodeURIComponent(faqQuery)}&page=${faqPage}&pageSize=${faqPageSize}`
+      );
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        setFaqItems(data.items || []);
+        setFaqTotal(data.total || 0);
+        setFaqTotalPages(data.totalPages || 1);
+      }
+    } finally {
+      setFaqLoading(false);
+    }
+  }, [faqQuery, faqPage, faqPageSize]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    fetchSeoList();
+  }, [authenticated, fetchSeoList]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    fetchFaqsList();
+  }, [authenticated, fetchFaqsList]);
 
   const selectSection = (next: NavSection) => {
     setSection(next);
@@ -629,6 +748,7 @@ export function AdminDashboard({
       showToast('ok', data.message || 'Saved successfully!');
       setEditorOpen(false);
       fetchPages();
+      fetchSeoList();
     } finally {
       setSavingPage(false);
     }
@@ -643,6 +763,77 @@ export function AdminDashboard({
     if (res.ok && data.success) {
       showToast('ok', data.message);
       fetchPages();
+      fetchSeoList();
+    } else {
+      showToast('err', data.message || 'Delete failed.');
+    }
+  };
+
+  const openNewFaqModal = () => {
+    setFaqError('');
+    setFaqForm({
+      id: 0,
+      question: '',
+      answerHtml: '<p></p>',
+      category: 'General',
+      sortOrder: faqTotal + 1,
+      showOnHome: true,
+      showOnFaqsPage: true,
+      isActive: true,
+    });
+    setFaqModalOpen(true);
+  };
+
+  const openEditFaqModal = (f: FaqAdminItem) => {
+    setFaqError('');
+    setFaqForm({
+      id: f.id,
+      question: f.question,
+      answerHtml: f.answerHtml,
+      category: f.category || 'General',
+      sortOrder: f.sortOrder,
+      showOnHome: f.showOnHome,
+      showOnFaqsPage: f.showOnFaqsPage,
+      isActive: f.isActive,
+    });
+    setFaqModalOpen(true);
+  };
+
+  const handleSaveFaq = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFaqError('');
+    if (!faqForm.question.trim() || !faqForm.answerHtml.trim()) {
+      setFaqError('Both FAQ question and answer are required.');
+      return;
+    }
+    setFaqSaving(true);
+    try {
+      const isEdit = faqForm.id > 0;
+      const res = await fetch('/api/admin/faqs', {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(faqForm),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setFaqError(data.message || 'Failed to save FAQ.');
+        return;
+      }
+      showToast('ok', data.message || 'FAQ saved!');
+      setFaqModalOpen(false);
+      fetchFaqsList();
+    } finally {
+      setFaqSaving(false);
+    }
+  };
+
+  const handleDeleteFaq = async (id: number) => {
+    if (!confirm(`Delete FAQ #${id}?`)) return;
+    const res = await fetch(`/api/admin/faqs?id=${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showToast('ok', data.message);
+      fetchFaqsList();
     } else {
       showToast('err', data.message || 'Delete failed.');
     }
@@ -866,6 +1057,22 @@ export function AdminDashboard({
             >
               <span className="adm-nav-left">🏥 Primary Pages</span>
               <span className="adm-nav-count">{counts.primary}</span>
+            </button>
+            <button
+              type="button"
+              className={`adm-nav-item ${section === 'seo-manager' ? 'active' : ''}`}
+              onClick={() => selectSection('seo-manager')}
+            >
+              <span className="adm-nav-left">🔍 SEO Manager</span>
+              <span className="adm-nav-count">{seoTotal}</span>
+            </button>
+            <button
+              type="button"
+              className={`adm-nav-item ${section === 'faqs' ? 'active' : ''}`}
+              onClick={() => selectSection('faqs')}
+            >
+              <span className="adm-nav-left">❓ Dynamic FAQs</span>
+              <span className="adm-nav-count">{faqTotal}</span>
             </button>
           </div>
 
@@ -1219,6 +1426,269 @@ export function AdminDashboard({
                     }}
                     sizeOptions={[5, 7, 10, 15]}
                     unitLabel="pages"
+                  />
+                </>
+              )}
+            </div>
+          )}
+
+          {/* DEDICATED SEO MANAGER (CREATE, READ, UPDATE, DELETE) */}
+          {section === 'seo-manager' && (
+            <div className="adm-card">
+              <div className="adm-toolbar">
+                <div className="adm-filters">
+                  <input
+                    type="text"
+                    className="adm-input"
+                    style={{ maxWidth: 380 }}
+                    placeholder="Search SEO title, meta description, or route..."
+                    value={seoQuery}
+                    onChange={(e) => {
+                      setSeoQuery(e.target.value);
+                      setSeoPage(1);
+                    }}
+                  />
+                </div>
+                <button type="button" onClick={openNewSeoPageEditor} className="adm-btn adm-btn-primary">
+                  + Add SEO Entry
+                </button>
+              </div>
+
+              {seoLoading ? (
+                <p style={{ color: '#64748B' }}>Loading SEO entries...</p>
+              ) : (
+                <>
+                  <div className="adm-table-desktop">
+                    <table className="adm-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: '32%' }}>SEO Title</th>
+                          <th style={{ width: '32%' }}>Meta Description</th>
+                          <th style={{ width: '16%' }}>Route</th>
+                          <th style={{ width: '7%' }}>Source</th>
+                          <th style={{ width: '13%', textAlign: 'right' }}>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {seoItems.map((item) => (
+                          <tr key={item.routePath}>
+                            <td style={{ fontWeight: 700 }}>{item.title}</td>
+                            <td style={{ fontSize: 12, color: '#64748B' }}>
+                              {item.metaDescription ? item.metaDescription.slice(0, 110) : <em>Missing description</em>}
+                            </td>
+                            <td>
+                              <a
+                                href={item.routePath}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="adm-mono"
+                                style={{ color: '#0077B6', textDecoration: 'none' }}
+                              >
+                                {item.decodedPath}
+                              </a>
+                            </td>
+                            <td>
+                              <span className={`adm-badge ${item.source === 'mysql' ? 'adm-badge-green' : 'adm-badge-gray'}`}>
+                                {item.source}
+                              </span>
+                            </td>
+                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => openReadPage(item.routePath)}
+                                className="adm-btn adm-btn-secondary adm-btn-sm"
+                              >
+                                View
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditPage(item.routePath)}
+                                className="adm-btn adm-btn-secondary adm-btn-sm"
+                                style={{ marginLeft: 5 }}
+                              >
+                                Edit
+                              </button>
+                              {item.routePath !== '/' && item.routePath !== '/blog/' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteOverride(item.routePath)}
+                                  className="adm-btn adm-btn-danger adm-btn-sm"
+                                  style={{ marginLeft: 5 }}
+                                >
+                                  Delete
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="adm-mobile-cards">
+                    {seoItems.map((item) => (
+                      <div key={item.routePath} className="adm-mobile-card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                          <span className="adm-badge adm-badge-blue">{item.category}</span>
+                          <span className={`adm-badge ${item.source === 'mysql' ? 'adm-badge-green' : 'adm-badge-gray'}`}>
+                            {item.source}
+                          </span>
+                        </div>
+                        <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>{item.title}</div>
+                        <div style={{ fontSize: 12.5, color: '#64748B', marginBottom: 6 }}>
+                          {item.metaDescription || <em>Missing description</em>}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          <button type="button" onClick={() => openReadPage(item.routePath)} className="adm-btn adm-btn-secondary adm-btn-sm">
+                            View
+                          </button>
+                          <button type="button" onClick={() => openEditPage(item.routePath)} className="adm-btn adm-btn-secondary adm-btn-sm">
+                            Edit SEO
+                          </button>
+                          {item.routePath !== '/' && item.routePath !== '/blog/' && (
+                            <button type="button" onClick={() => handleDeleteOverride(item.routePath)} className="adm-btn adm-btn-danger adm-btn-sm">
+                              Delete
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <PaginationBar
+                    page={seoPage}
+                    totalPages={seoTotalPages}
+                    totalItems={seoTotal}
+                    pageSize={seoPageSize}
+                    onPageChange={setSeoPage}
+                    onPageSizeChange={(sz) => {
+                      setSeoPageSize(sz);
+                      setSeoPage(1);
+                    }}
+                    sizeOptions={[5, 7, 10, 15]}
+                    unitLabel="SEO entries"
+                  />
+                </>
+              )}
+            </div>
+          )}
+
+          {/* DYNAMIC FAQS MANAGER */}
+          {section === 'faqs' && (
+            <div className="adm-card">
+              <div className="adm-toolbar">
+                <div className="adm-filters">
+                  <input
+                    type="text"
+                    className="adm-input"
+                    style={{ maxWidth: 360 }}
+                    placeholder="Search FAQ question or answer..."
+                    value={faqQuery}
+                    onChange={(e) => {
+                      setFaqQuery(e.target.value);
+                      setFaqPage(1);
+                    }}
+                  />
+                </div>
+                <button type="button" onClick={openNewFaqModal} className="adm-btn adm-btn-primary">
+                  + Add FAQ
+                </button>
+              </div>
+
+              {faqLoading ? (
+                <p style={{ color: '#64748B' }}>Loading FAQs...</p>
+              ) : (
+                <>
+                  <div className="adm-table-desktop">
+                    <table className="adm-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: '8%' }}>Order</th>
+                          <th style={{ width: '48%' }}>Question &amp; Answer</th>
+                          <th style={{ width: '24%' }}>Visibility</th>
+                          <th style={{ width: '20%', textAlign: 'right' }}>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {faqItems.map((f) => (
+                          <tr key={f.id}>
+                            <td style={{ fontWeight: 700 }}>#{f.sortOrder}</td>
+                            <td>
+                              <div style={{ fontWeight: 700, marginBottom: 4 }}>{f.question}</div>
+                              <div style={{ fontSize: 12, color: '#64748B' }}>
+                                {f.answerHtml.replace(/<[^>]+>/g, ' ').trim().slice(0, 120)}
+                              </div>
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                                <span className={`adm-badge ${f.isActive ? 'adm-badge-green' : 'adm-badge-gray'}`}>
+                                  {f.isActive ? 'Active' : 'Hidden'}
+                                </span>
+                                {f.showOnHome && <span className="adm-badge adm-badge-blue">Home</span>}
+                                {f.showOnFaqsPage && <span className="adm-badge adm-badge-blue">/faqs/</span>}
+                              </div>
+                            </td>
+                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => openEditFaqModal(f)}
+                                className="adm-btn adm-btn-secondary adm-btn-sm"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteFaq(f.id)}
+                                className="adm-btn adm-btn-danger adm-btn-sm"
+                                style={{ marginLeft: 6 }}
+                              >
+                                Delete
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="adm-mobile-cards">
+                    {faqItems.map((f) => (
+                      <div key={f.id} className="adm-mobile-card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                          <span style={{ fontWeight: 700 }}>Order #{f.sortOrder}</span>
+                          <div style={{ display: 'flex', gap: 4 }}>
+                            <span className={`adm-badge ${f.isActive ? 'adm-badge-green' : 'adm-badge-gray'}`}>
+                              {f.isActive ? 'Active' : 'Hidden'}
+                            </span>
+                            {f.showOnHome && <span className="adm-badge adm-badge-blue">Home</span>}
+                            {f.showOnFaqsPage && <span className="adm-badge adm-badge-blue">/faqs/</span>}
+                          </div>
+                        </div>
+                        <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{f.question}</div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button type="button" onClick={() => openEditFaqModal(f)} className="adm-btn adm-btn-secondary adm-btn-sm">
+                            Edit
+                          </button>
+                          <button type="button" onClick={() => handleDeleteFaq(f.id)} className="adm-btn adm-btn-danger adm-btn-sm">
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <PaginationBar
+                    page={faqPage}
+                    totalPages={faqTotalPages}
+                    totalItems={faqTotal}
+                    pageSize={faqPageSize}
+                    onPageChange={setFaqPage}
+                    onPageSizeChange={(sz) => {
+                      setFaqPageSize(sz);
+                      setFaqPage(1);
+                    }}
+                    sizeOptions={[4, 6, 10, 15]}
+                    unitLabel="FAQs"
                   />
                 </>
               )}
@@ -2012,12 +2482,13 @@ export function AdminDashboard({
                             dangerouslySetInnerHTML={{ __html: formState.bodyHtml }}
                           />
                         ) : (
-                          <textarea
-                            rows={7}
-                            required
-                            className="adm-textarea adm-mono"
+                          <BlogCkEditor
                             value={formState.bodyHtml}
-                            onChange={(e) => setFormState((prev) => ({ ...prev, bodyHtml: e.target.value }))}
+                            onChange={(nextHtml) =>
+                              setFormState((prev) => ({ ...prev, bodyHtml: nextHtml }))
+                            }
+                            placeholder="Write your medical article content here..."
+                            minHeight={240}
                           />
                         )}
                       </>
@@ -2176,6 +2647,104 @@ export function AdminDashboard({
                 </button>
                 <button type="submit" disabled={savingPage} className="adm-btn adm-btn-primary">
                   {savingPage ? 'Saving...' : 'Save & Publish'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* DYNAMIC FAQ CREATE / EDIT MODAL */}
+      {faqModalOpen && (
+        <div className="adm-modal-overlay">
+          <div className="adm-modal">
+            <div className="adm-modal-header">
+              <h2 style={{ margin: 0, fontSize: 17, color: '#0A2540' }}>
+                {faqForm.id > 0 ? `Edit FAQ #${faqForm.id}` : 'Add New Dynamic FAQ'}
+              </h2>
+              <button type="button" onClick={() => setFaqModalOpen(false)} className="adm-btn adm-btn-secondary adm-btn-sm">
+                Close ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveFaq} noValidate>
+              <div className="adm-modal-body">
+                {faqError && <div className="adm-toast err">{faqError}</div>}
+
+                <div className="adm-form-grid" style={{ marginBottom: 12 }}>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <label className="adm-label">FAQ Question *</label>
+                    <input
+                      type="text"
+                      className="adm-input"
+                      value={faqForm.question}
+                      onChange={(e) => setFaqForm((p) => ({ ...p, question: e.target.value }))}
+                      placeholder="e.g. Is blade-free cataract surgery painful?"
+                    />
+                  </div>
+                  <div>
+                    <label className="adm-label">Category</label>
+                    <input
+                      type="text"
+                      className="adm-input"
+                      value={faqForm.category}
+                      onChange={(e) => setFaqForm((p) => ({ ...p, category: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <label className="adm-label">Sort Order</label>
+                    <input
+                      type="number"
+                      className="adm-input"
+                      value={faqForm.sortOrder}
+                      onChange={(e) => setFaqForm((p) => ({ ...p, sortOrder: Number(e.target.value) }))}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 14 }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+                    <input
+                      type="checkbox"
+                      checked={faqForm.isActive}
+                      onChange={(e) => setFaqForm((p) => ({ ...p, isActive: e.target.checked }))}
+                    />
+                    Active
+                  </label>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+                    <input
+                      type="checkbox"
+                      checked={faqForm.showOnHome}
+                      onChange={(e) => setFaqForm((p) => ({ ...p, showOnHome: e.target.checked }))}
+                    />
+                    Show on Home (/)
+                  </label>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+                    <input
+                      type="checkbox"
+                      checked={faqForm.showOnFaqsPage}
+                      onChange={(e) => setFaqForm((p) => ({ ...p, showOnFaqsPage: e.target.checked }))}
+                    />
+                    Show on /faqs/
+                  </label>
+                </div>
+
+                <div>
+                  <label className="adm-label">FAQ Answer (Rich Text / HTML) *</label>
+                  <BlogCkEditor
+                    value={faqForm.answerHtml}
+                    onChange={(nextHtml) => setFaqForm((p) => ({ ...p, answerHtml: nextHtml }))}
+                    placeholder="Write the FAQ answer..."
+                    minHeight={180}
+                  />
+                </div>
+              </div>
+
+              <div className="adm-modal-footer">
+                <button type="button" onClick={() => setFaqModalOpen(false)} className="adm-btn adm-btn-secondary">
+                  Cancel
+                </button>
+                <button type="submit" disabled={faqSaving} className="adm-btn adm-btn-primary">
+                  {faqSaving ? 'Saving...' : 'Save FAQ'}
                 </button>
               </div>
             </form>
