@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "question": "Is Mitra Eye Hospital a full-fledged eye hospital / eye center for all major eye treatments?",
+    "answerHtml": "<p>Yes, Mitra Eye Hospital is an all-inclusive eye hospital offering all major eye treatments including blade-free cataract surgery, LASIK surgery, retinal surgery, ICL treatment, Wavelight Plus InnovEyes Surgery and Pterygium surgery.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 1
+  },
+  {
+    "id": 2,
+    "question": "How can I find the nearest “eye hospital near me” or “eye clinic near me” that offers services via Mitra Eye Hospital?",
+    "answerHtml": "<p>You can search for “eye hospital near me” or “eye center near me” and Mitra Eye Hospital will appear in the results. There is also a connected unit in Phagwara — Mitra Charitable Eye Hospital — and the LASIKinPunjab center specializing in LASIK and other advanced eye treatments.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 2
+  },
+  {
+    "id": 3,
+    "question": "Does Mitra Eye Hospital perform glaucoma surgery for patients diagnosed with glaucoma?",
+    "answerHtml": "<p>Yes, the expert eye surgeons at Mitra Eye Hospital perform the glaucoma surgery for the patients who are diagnosed with glaucoma. The surgical procedures for glaucoma include: drainage implants, filtering surgery, laser trabeculoplasty and minimally invasive glaucoma surgery.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 3
+  },
+  {
+    "id": 4,
+    "question": "Do you offer LASIK surgery (or other refractive surgeries) for vision correction at this eye center?",
+    "answerHtml": "<p>Yes, we provide LASIK surgery which aims at correcting several eye disorders such as hyperopia, myopia and astigmatism. The surgery can provide relief and a clearer vision which can give you freedom from the glasses. If you want to get more details, you can search for “LASIK surgery near me.”</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 4
+  },
+  {
+    "id": 5,
+    "question": "Is cataract surgery available — and what types of cataract surgery options do you provide at Mitra Eye Hospital?",
+    "answerHtml": "<p>Yes, absolutely. Cataract surgery is available at our eye hospital. At Mitra Eye Hospital, we offer Phacoemulsification, Automated Robotic Cataract Surgery, ECCE, blade-free cataract surgery and femtosecond laser cataract surgery. We offer the best blade-free femto cataract surgery in the Punjab region.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 5
+  },
+  {
+    "id": 6,
+    "question": "For cataract removal, what kind of lens implants (IOLs) are available — standard, premium, multifocal etc.?",
+    "answerHtml": "<p>For cataract removal, various types of Intraocular lenses are available — monofocal, multifocal, and Toric. Monofocal is used for a single distance. We perform surgery with multifocal intraocular lens implants as they are designed to provide clear vision from near, medium and far away distances without depending on the glasses. Toric is used for correcting Astigmatism.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 6
+  },
+  {
+    "id": 7,
+    "question": "Can Mitra Eye Hospital perform advanced laser-assisted cataract surgery (or other modern surgical techniques)?",
+    "answerHtml": "<p>Yes, Mitra Eye Hospital offers advanced laser-assisted cataract surgery. We use the fully automated robotic system for the procedure. It uses a laser in spite of a blade for the key steps which makes the surgery much more precise and reliable as well. Our hospital also uses the modern technology surgical techniques like Stellar MICS system for micro-incision cataract surgery.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 7
+  },
+  {
+    "id": 8,
+    "question": "How do I know if I am a suitable candidate for LASIK surgery — what factors does the eye center check?",
+    "answerHtml": "<p>\n                                    To know if you are suitable for the LASIK surgery, you should check for few factors:<br>\n                                    1. Stable vision for at least one year.<br>\n                                    2. Your age should be between 18 to 40.<br>\n                                    3. Have healthy eyes without glaucoma or dry eyes issues.<br>\n                                    4. Adequate thickness of the cornea for the procedure.\n                                </p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 8
+  },
+  {
+    "id": 9,
+    "question": "Is glaucoma surgery at Mitra Eye Hospital safe, and how is the success rate for such procedures?",
+    "answerHtml": "<p>Yes, at our hospital, glaucoma surgery is absolutely safe. But potential risks are always there in every surgery. The surgery for glaucoma here is advanced and much safer. To know about the cost, you can search for the glaucoma surgery cost near me.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 9
+  },
+  {
+    "id": 10,
+    "question": "Can patients with other eye conditions (like astigmatism, near/far-sightedness, or earlier eye surgeries) get LASIK or lens implant procedures at this hospital?",
+    "answerHtml": "<p>Yes, certainly. We offer LASIK or lens implant procedures for the patients with other eye conditions like astigmatism, myopia and hyperopia. Our hospital uses advanced techniques such as bladeless LASIK for precise correction of the cornea.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 10
+  },
+  {
+    "id": 11,
+    "question": "What is the approximate cost range for LASIK surgery, cataract surgery, or glaucoma surgery at Mitra Eye Hospital (or how can I get a quote)?",
+    "answerHtml": "<p>LASIK surgery will range from approximately INR 30,000 to 1,00,000 whereas cataract surgery ranges from INR 75,000 to 1,00,000. The average cost of glaucoma surgery revolves somewhere around INR 15,000. To get a quote, you are required to contact us directly.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 11
+  },
+  {
+    "id": 12,
+    "question": "Does Mitra Eye Hospital include pre-op diagnostics, post-surgery follow-ups, and lens implants (for cataracts) in the quoted price?",
+    "answerHtml": "<p>Yes, at Mitra Eye Hospital, we offer a comprehensive package which includes pre-op diagnostics, post-surgery follow ups and also standard monofocal lens implant is included in the quoted price.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 12
+  },
+  {
+    "id": 13,
+    "question": "Are payments via health insurance or cashless facility accepted at the eye clinic / eye hospital?",
+    "answerHtml": "<p>Yes, we accept payments via health insurance or cashless payments at our eye hospital. All kinds of digital payment methods are also accepted here such as credit cards, debit cards, UPI, net banking etc. Cash and cheques are also accepted here.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 13
+  },
+  {
+    "id": 14,
+    "question": "After LASIK or cataract surgery, when can I expect vision improvement, and when can I resume normal activities (reading, driving, screen use)?",
+    "answerHtml": "<p>Generally, you can expect improvement in your vision within the first few days of the cataract surgery. Vision stabilization can take up to 2 to 4 weeks and stable and clear vision can be achieved around 4 to 6 weeks after the surgery whereas after the LASIK surgery, you can notice significant improvement in your vision within 24 hours, but the stabilizing of the vision usually takes a week. The best visual clarity can be achieved after 3 to 6 months.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 14
+  },
+  {
+    "id": 15,
+    "question": "What are the common side-effects after LASIK or cataract surgery (dry eyes, glare, sensitivity to light) and how are they managed?",
+    "answerHtml": "<p>Common side effects experienced after LASIK or cataract surgery include — blurry vision, light sensitivity, temporary dryness in the eyes or visual disturbances like glares and halos. You can use prescribed eye drops and avoid rubbing your eyes frequently. You must protect your eyes and stay away from dust and avoid washing hair for a few days.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 15
+  },
+  {
+    "id": 16,
+    "question": "Will I need to use eye-drops or protective eyewear after surgery — for how long?",
+    "answerHtml": "<p>Yes, it is essential to use protective eyewear or eye drops after any eye surgery for better and smooth recovery as your eyes will be sensitive and vulnerable and the eyewear will protect your eyes from the dust, pollution and other irritants as well. You should wear the protective shield for at least 48 hours after the surgery and even while sleeping. Thereafter, you need to wear the UV-protective sunglasses for at least a week while staying out.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 16
+  },
+  {
+    "id": 17,
+    "question": "What follow-up visits does Mitra Eye Hospital recommend after eye surgery (LASIK / cataract / glaucoma)?",
+    "answerHtml": "<p>To monitor your healing and ensure smoother recovery, Mitra Eye Hospital focuses on the necessity of attending the follow-up visits which can depend on the condition of the person after the surgery. The follow-up sessions could be one day, one week or one month after the surgery.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 17
+  },
+  {
+    "id": 18,
+    "question": "If I am not a good candidate for LASIK (due to thin cornea or other issues), what alternative vision-correction or eye treatments do you offer at this eye center?",
+    "answerHtml": "<p>If you are not a good candidate for LASIK, you can have many other vision correction treatments which include Contoura vision, ICL (Implantable Collamer Lens) and PRK (Photorefractive Keratectomy). You can consult with the doctors at the nearest eye clinic and get the right treatment.</p>",
+    "showOnHome": true,
+    "showOnFaqsPage": true,
+    "sortOrder": 18
+  }
+]
