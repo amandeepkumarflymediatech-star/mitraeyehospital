@@ -1,0 +1,322 @@
+{
+  "siteName": "Mitra Eye Hospital & Lasik Laser Centre",
+  "baseUrl": "https://www.mitraeyehospital.com",
+  "header": {
+    "topInfo": [
+      "mitraeyehospital@gmail.com",
+      "Patel Nagar, Hargobind Nagar, Phagwara, Punjab",
+      "95011-16997"
+    ],
+    "schedule": "Mon – Sat: 10:00 AM – 6:00 PM | Sunday: 10:00 AM – 2:00 PM",
+    "logo": "/assets/images/logo/logo.png",
+    "navigation": [
+      {
+        "label": "Home",
+        "href": "/",
+        "children": []
+      },
+      {
+        "label": "About Us",
+        "href": "/about-us/",
+        "children": [
+          {
+            "label": "About Hospital",
+            "href": "/about-us/"
+          },
+          {
+            "label": "Vision & Mission",
+            "href": "/vision-mission/"
+          },
+          {
+            "label": "Technology",
+            "href": "/technology/"
+          },
+          {
+            "label": "Dr. Akshay Mitra",
+            "href": "/dr-akshay-mitra/"
+          },
+          {
+            "label": "Dr. Harinder Mitra",
+            "href": "/dr-harinder-mitra/"
+          }
+        ]
+      },
+      {
+        "label": "Services",
+        "href": "#",
+        "children": [
+          {
+            "label": "Wavelight Plus InnovEyes",
+            "href": "/wavelight-plus-innoveyes/"
+          },
+          {
+            "label": "Blade Free Cataract Surgery",
+            "href": "/service/cataract-surgery/"
+          },
+          {
+            "label": "LASIK Laser Surgery",
+            "href": "/service/lasik-surgery/"
+          },
+          {
+            "label": "Contoura Vision Surgery",
+            "href": "/service/contoura-vision/"
+          },
+          {
+            "label": "Vitreoretinal Surgery",
+            "href": "/service/vitreo-retina-surgery/"
+          },
+          {
+            "label": "Glaucoma Treatment",
+            "href": "/service/glaucoma-management/"
+          },
+          {
+            "label": "Squint Alignment",
+            "href": "/service/squint-management/"
+          },
+          {
+            "label": "Oculoplastic Surgery",
+            "href": "/service/oculoplastic-surgery/"
+          },
+          {
+            "label": "Glaucoma Management",
+            "href": "/service/glaucoma-management/"
+          },
+          {
+            "label": "Squint Management",
+            "href": "/service/squint-management/"
+          },
+          {
+            "label": "Keratoconus",
+            "href": "/keratoconus/"
+          },
+          {
+            "label": "Diabetic Retinopathy",
+            "href": "/diabetic-retinopathy/"
+          },
+          {
+            "label": "Retinal Detachment",
+            "href": "/retinal-detachment/"
+          },
+          {
+            "label": "Amblyopia",
+            "href": "/amblyopia/"
+          },
+          {
+            "label": "Red Eyes",
+            "href": "/red-eyes/"
+          },
+          {
+            "label": "Floaters",
+            "href": "/floaters/"
+          },
+          {
+            "label": "Night Blindness",
+            "href": "/night-blindness/"
+          },
+          {
+            "label": "General Eye Examination",
+            "href": "/general-eye-examination/"
+          },
+          {
+            "label": "Paediatric Eye Care",
+            "href": "/paediatric-eye-care/"
+          },
+          {
+            "label": "Eye Strain",
+            "href": "/eye-strain/"
+          },
+          {
+            "label": "Eye Trauma",
+            "href": "/eye-trauma/"
+          },
+          {
+            "label": "Lasik in Ludhiana",
+            "href": "/lasik-surgery-in-ludhiana/"
+          },
+          {
+            "label": "Blade-Free Cataract Ludhiana",
+            "href": "/blade-free-cataract-surgery-in-ludhiana/"
+          }
+        ]
+      },
+      {
+        "label": "Gallery",
+        "href": "/gallery/",
+        "children": []
+      },
+      {
+        "label": "Videos",
+        "href": "/videos/",
+        "children": []
+      },
+      {
+        "label": "Contact",
+        "href": "/contact-us/",
+        "children": []
+      }
+    ]
+  },
+  "footer": {
+    "logo": "/assets/images/logo/footer-logo.png",
+    "widgets": [
+      {
+        "heading": "Mitra Eye Hospital",
+        "links": [
+          {
+            "label": "",
+            "href": "https://www.facebook.com/mitraeyecare/"
+          },
+          {
+            "label": "",
+            "href": "https://www.instagram.com/mitraeyehospitals/"
+          },
+          {
+            "label": "",
+            "href": "https://www.youtube.com/channel/UCiFbE7cWZ9fco17CIYcDU-Q/videos"
+          }
+        ],
+        "text": "Mitra Eye Hospital Mitra Eye Hospital & LASIK Laser Centre is North India's premier super-specialty eye care hospital dedicated to providing all types of advanced laser and surgical eye treatments at an affordable cost."
+      },
+      {
+        "heading": "Key Treatments",
+        "links": [
+          {
+            "label": "InnovEyes HD Vision",
+            "href": "/wavelight-plus-innoveyes/"
+          },
+          {
+            "label": "Blade Free Cataract",
+            "href": "/service/cataract-surgery/"
+          },
+          {
+            "label": "LASIK Laser Surgery",
+            "href": "/service/lasik-surgery/"
+          },
+          {
+            "label": "Vitreo-Retina Surgery",
+            "href": "/service/vitreo-retina-surgery/"
+          },
+          {
+            "label": "Glaucoma Care",
+            "href": "/service/glaucoma-management/"
+          },
+          {
+            "label": "Oculoplastic Surgery",
+            "href": "/service/oculoplastic-surgery/"
+          }
+        ],
+        "text": "Key Treatments InnovEyes HD Vision Blade Free Cataract LASIK Laser Surgery Vitreo-Retina Surgery Glaucoma Care Oculoplastic Surgery"
+      },
+      {
+        "heading": "Quick Links",
+        "links": [
+          {
+            "label": "Patient FAQs",
+            "href": "/faqs/"
+          },
+          {
+            "label": "Eye Care Blog",
+            "href": "/blog/"
+          },
+          {
+            "label": "Medical Tourism",
+            "href": "/medical-tourism/"
+          },
+          {
+            "label": "Cashless Insurance",
+            "href": "/insurance/"
+          },
+          {
+            "label": "Tie-up with LPU",
+            "href": "/tie-up-with-lpu/"
+          },
+          {
+            "label": "Appointment",
+            "href": "/book-an-appointment/"
+          }
+        ],
+        "text": "Quick Links Patient FAQs Eye Care Blog Medical Tourism Cashless Insurance Tie-up with LPU Appointment"
+      },
+      {
+        "heading": "Hospital Contact",
+        "links": [
+          {
+            "label": "Appointment: 95011-16997",
+            "href": "tel:95011-16997"
+          },
+          {
+            "label": "Reception: 98888-18840",
+            "href": "tel:98888-18840"
+          },
+          {
+            "label": "mitraeyehospital@gmail.com",
+            "href": "mailto:mitraeyehospital@gmail.com"
+          }
+        ],
+        "text": "Hospital Contact Patel Nagar, Hargobind Nagar, Phagwara, Punjab 144401 Appointment: 95011-16997 Reception: 98888-18840 mitraeyehospital@gmail.com Mon – Sat: 10:00 AM – 6:00 PM"
+      }
+    ],
+    "copyright": "Mitra Eye Hospital & LASIK Laser Centre © 2026 All Rights Reserved. | Designed & Developed By Flymedia Technology"
+  },
+  "socialLinks": [
+    {
+      "label": "Facebook",
+      "href": "https://www.facebook.com/mitraeyecare/"
+    },
+    {
+      "label": "Instagram",
+      "href": "https://www.instagram.com/mitraeyehospitals/"
+    },
+    {
+      "label": "YouTube",
+      "href": "https://www.youtube.com/channel/UCiFbE7cWZ9fco17CIYcDU-Q/videos"
+    }
+  ],
+  "floatingActions": [
+    {
+      "label": "Chat on WhatsApp",
+      "href": "https://api.whatsapp.com/send?phone=919501116997&text=Hello%20Mitra%20Eye%20Hospital,%20I%20would%20like%20to%20enquire%20about%20eye%20treatment."
+    },
+    {
+      "label": "Call Hospital",
+      "href": "tel:95011-16997"
+    },
+    {
+      "label": "Call Now",
+      "href": "tel:95011-16997"
+    },
+    {
+      "label": "WhatsApp",
+      "href": "https://api.whatsapp.com/send?phone=919501116997&text=Hello%20Mitra%20Eye%20Hospital,%20I%20would%20like%20to%20enquire%20about%20eye%20treatment."
+    },
+    {
+      "label": "Book Now",
+      "href": "/#appointment-booking"
+    },
+    {
+      "label": "Cashless",
+      "href": "/insurance/"
+    }
+  ],
+  "integrations": {
+    "googleSiteVerification": "Rl4HUmvxatrfeFJG8-Afi_mB_wkkELn8DvUpE2_b48g",
+    "ga4MeasurementId": "G-PQSLVSWZHH",
+    "gtmId": "GTM-5J5FCNQQ",
+    "metaPixelId": "1425051088694544",
+    "turnstileSiteKey": "0x4AAAAAAGhDFeKEsUoPWhNj"
+  },
+  "sitemapTotal": 359,
+  "crawledTotal": 412,
+  "discoveredOutsideSitemap": [
+    "https://www.mitraeyehospital.com/service/glaucoma-management/index.html/",
+    "https://www.mitraeyehospital.com/service/vitreo-retina-surgery/index.html/",
+    "https://www.mitraeyehospital.com/blog/walking-barefoot-on-grass-in-the-morning-improve-eyesight/",
+    "https://www.mitraeyehospital.com/blog/cataract-surgery-in-jalandhar/",
+    "https://www.mitraeyehospital.com/dry-eye-syndrome-how-to-identify-and-treat-it-effectively/",
+    "https://www.mitraeyehospital.com/how-to-diagnose-myopia/",
+    "https://www.mitraeyehospital.com/blog/know-how-safe-it-is-to-get-lasik-surgery-done-after-age-of-40/",
+    "https://www.mitraeyehospital.com/blog/frequently-asked-questions-laser-eye-surgery-lasik/",
+    "https://www.mitraeyehospital.com/lasik-surger/",
+    "https://www.mitraeyehospital.com/service/lasik-surgery/?index.php/lasik-surgery/"
+  ]
+}

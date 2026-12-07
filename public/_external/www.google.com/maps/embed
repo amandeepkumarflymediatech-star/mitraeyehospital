@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style type="text/css">
+      html, body, #mapDiv {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mapDiv"></div>
+      
+    <script nonce="xV3NxFDopSLeHlMdCWgxGA">
+      function onEmbedLoad() {
+        initEmbed([null,null,null,null,null,[[[2,"spotlit",null,null,null,null,null,[null,null,null,null,null,null,null,null,null,null,11,null,[null,null,null,null,null,null,null,null,null,null,null,null,null,1]]]],null,null,[[null,null,null,null,null,null,null,null,null,null,null,null,null,[[["4114870331562632695","15251958512837377521"],"/g/1vknmryc",null,[312160320,757776292],null,null,null,null,null,null,null,null,null,null,"gcid:hospital"],0,0,null,null,0,null,0,0]]]],null,["en","in"],[null,null,null,"/maps/api/js/ApplicationService.GetEntityDetails","/maps/embed/upgrade204",null,"/maps/embed/record204"],null,null,null,null,null,null,null,null,"VnkWa_j_HMm0hvcPnt2PoAQ",null,null,null,[[[13648.7194424206,75.77762919999999,31.216032],null,null,13.10000038146973],null,0,[["0x391af4c3d995a5f7:0xd3a9d77586aabdf1","6Q8H+67W ✅ Mitra Eye Hospital \u0026 Lasik Laser Surgery Centre - Best Eye Hospital in Punjab, Lasik Surgery, Cataract Surgery Phagwara, Patel Nagar, NewPatel Nagar, Hargobind Nagar, Phagwara, Phagwara Sharki, Punjab 144401",[31.216032,75.77762919999999],"15251958512837377521"],"✅ Mitra Eye Hospital \u0026 Lasik Laser Surgery Centre - Best Eye Hospital in Punjab, Lasik Surgery, Cataract Surgery Phagwara",["6Q8H+67W","Patel Nagar, NewPatel Nagar, Hargobind Nagar","Phagwara, Phagwara Sharki, Punjab 144401"],4.900000095367432,"7,379 reviews",null,null,"095011 16997",null,null,null,["/url?q=https://www.mitraeyehospital.com/\u0026opi=79508299\u0026sa=U\u0026ved=2ahUKEwj4gt_n-sCYAxVJmuEIHZ7uA0QQ61goD3oECAEQEw\u0026usg=AOvVaw0dbHKOWxM2g45_HR-j9bkS","mitraeyehospital.com",null,"2ahUKEwj4gt_n-sCYAxVJmuEIHZ7uA0QQ61goD3oECAEQEw"],"Hospital","6Q8H+67W, Patel Nagar, NewPatel Nagar, Hargobind Nagar, Phagwara, Phagwara Sharki, Punjab 144401",null,null,null,null,null,null,null,null,null,null,null,null,null,"ChIJ96WV2cP0GjkR8b2qhnXXqdM",null,null,"2ahUKEwj4gt_n-sCYAxVJmuEIHZ7uA0QQ8BcoAHoECAEQAQ","ਮਿਤਰਾ ਆਈ ਹੋਸਪਿਟਲ \u0026 ਲਾਸਿਕ ਲਸਰ ਸੈਂਟਰ",null,["tel:09501116997"],null,null,null,1,null,[[["Monday",1,[2026,12,7],[["9:30 AM–6 PM",[[9,30],[18]]]],0,1],["Tuesday",2,[2026,12,8],[["9:30 AM–6 PM",[[9,30],[18]]]],0,1],["Wednesday",3,[2026,12,9],[["9:30 AM–6 PM",[[9,30],[18]]]],0,1],["Thursday",4,[2026,12,10],[["9:30 AM–6 PM",[[9,30],[18]]]],0,1],["Friday",5,[2026,12,11],[["9:30 AM–6 PM",[[9,30],[18]]]],0,1],["Saturday",6,[2026,12,12],[["9:30 AM–6 PM",[[9,30],[18]]]],0,1],["Sunday",7,[2026,12,13],[["9:30 AM–2 PM",[[9,30],[14]]]],0,1]],[["Monday",1,[2026,12,7],[["9:30 AM–6 PM",[[9,30],[18]]]],0,1],0,1,null,["Open · Closes 6 PM",[[0,4,[null,[4281040703,4285388172]]]]],["Open · Closes 6 PM",[[0,4,[null,[4281040703,4285388172]]]]],null,[17],["Open",[[0,4,[null,[4281040703,4285388172]]]]]],1,null,null,null,1]]],null,null,null,0,null,null,null,null,null,null,[1]]);
+      }
+      function onApiLoad() {
+        var embed = document.createElement('script');
+        embed.src = "https://maps.gstatic.com/maps-api-v3/embed/js/67/3d/init_embed.js";
+        document.body.appendChild(embed);
+      }
+    </script>
+    <link rel="preload" href="https://maps.gstatic.com/maps-api-v3/embed/js/67/3d/init_embed.js" nonce="xV3NxFDopSLeHlMdCWgxGA" as="script" />
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&amp;paint_origin=&amp;libraries=geometry,search&amp;v=weekly&amp;loading=async&amp;language=en&amp;region=in&amp;experimentation=allowed&amp;callback=onApiLoad" nonce="xV3NxFDopSLeHlMdCWgxGA" async defer></script>
+  </body>
+</html>

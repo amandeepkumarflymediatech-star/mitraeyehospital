@@ -1,0 +1,340 @@
+{
+  "url": "https://www.mitraeyehospital.com/service/squint-management/",
+  "finalUrl": "https://www.mitraeyehospital.com/service/squint-management/",
+  "status": 200,
+  "routePath": "/service/squint-management/",
+  "decodedPath": "/service/squint-management/",
+  "category": "service",
+  "sitemap": {
+    "lastmod": "2026-11-18",
+    "changefreq": "weekly",
+    "priority": "0.8"
+  },
+  "seo": {
+    "title": "Squint Eye Surgery in Punjab, Jalandhar | Squint Eye Surgery Cost in Phagwara",
+    "metaDescription": "Find the best Squint Eye Surgery in Punjab where the most experienced and awarded Mitra Eye Hospital & Lasik Laser Centre provides Squint Eye treatment in Phagwara, Jalandhar at an affordable cost.",
+    "metaKeywords": "",
+    "robots": "",
+    "author": "",
+    "canonical": "https://www.mitraeyehospital.com/service/squint-management/",
+    "alternates": [],
+    "openGraph": {
+      "og:type": "website",
+      "og:url": "https://www.mitraeyehospital.com/service/squint-management/",
+      "og:title": "Squint Eye Surgery in Punjab, Jalandhar | Squint Eye Surgery Cost in Phagwara",
+      "og:description": "Find the best Squint Eye Surgery in Punjab where the most experienced and awarded Mitra Eye Hospital & Lasik Laser Centre provides Squint Eye treatment in Phagwara, Jalandhar at an affordable cost.",
+      "og:image": "/assets/images/logo/logo-mitra.jpg",
+      "og:site_name": "Mitra Eye Hospital & Lasik Laser Centre"
+    },
+    "twitter": {
+      "twitter:card": "summary_large_image",
+      "twitter:title": "Squint Eye Surgery in Punjab, Jalandhar | Squint Eye Surgery Cost in Phagwara",
+      "twitter:description": "Find the best Squint Eye Surgery in Punjab where the most experienced and awarded Mitra Eye Hospital & Lasik Laser Centre provides Squint Eye treatment in Phagwara, Jalandhar at an affordable cost."
+    },
+    "otherMeta": {
+      "google-site-verification": "Rl4HUmvxatrfeFJG8-Afi_mB_wkkELn8DvUpE2_b48g"
+    },
+    "jsonLd": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Phagwara",
+          "addressRegion": "Punjab",
+          "streetAddress": "Patel Nagar, Hargobind Nagar, Phagwara, Punjab 144401"
+        },
+        "description": "Find the best eye hospital in Punjab, Phagwara where the top rated trusted Mitra Eye Hospital & Lasik Laser Centre provides all kinds of eye treatments and surgery such as Lasik surgery, Glaucoma, Cataract and all eye operations are done under experienced eye surgeons at an affordable cost Phagwara.",
+        "name": "Mitra Eye Hospital & Lasik Laser Centre",
+        "image": "https://www.mitraeyehospital.com/wp-content/uploads/2021/06/myrta.png",
+        "priceRange": "₹1,000 - ₹80,000",
+        "telephone": "+919501116997"
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "Product",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "5",
+          "reviewCount": "150"
+        },
+        "description": "Mitra Eye Hospital & Lasik Laser Centre is one of north India’s best eye care hospital which provides all kinds of eye treatments and operation at an affordable cost.",
+        "brand": "Mitra Eye Hospital & Lasik Laser Centre ",
+        "name": "Eye Surgery",
+        "sku": "1",
+        "mpn": "1",
+        "image": "https://www.mitraeyehospital.com/wp-content/uploads/2021/06/myrta.png",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "INR",
+          "lowPrice": "5000",
+          "highPrice": "200000",
+          "offerCount": "2"
+        },
+        "review": [
+          {
+            "@type": "Review",
+            "author": "Meenu Jain",
+            "datePublished": "2021-06-10",
+            "description": "Very much satisfied and happy after the eye surgery I highly recommend mitra eye hospital for eye related issues... Doctors, staff verry cooperative... Hospital very neat clean and hygienic.. We thank mitra eye hospital for everything.",
+            "reviewRating": {
+              "@type": "Rating",
+              "bestRating": "5",
+              "ratingValue": "1",
+              "worstRating": "1"
+            }
+          },
+          {
+            "@type": "Review",
+            "author": "Prab Sandhu",
+            "datePublished": "2021-06-11",
+            "description": "Very good eye Hospital in phagwara. their doctor and staff so coperative and caring.",
+            "name": "Prab Sandhu",
+            "reviewRating": {
+              "@type": "Rating",
+              "bestRating": "5",
+              "ratingValue": "4",
+              "worstRating": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "headings": {
+      "h1": [
+        "Squint Management & Alignment"
+      ],
+      "h2": [
+        "Squint Management & Alignment at Mitra Eye Hospital"
+      ],
+      "h3": [
+        "Dr Mayank Jain, MD",
+        "Squint Eye Surgery in Punjab, Jalandhar, Phagwara"
+      ],
+      "h4": [
+        "What is Squint?",
+        "For A Clearer Tomorrow",
+        "What are the signs and symptoms of squint?",
+        "What is a Lazy eye?",
+        "What are the causes of Strabismus?",
+        "Can strabismus lead to other issues?",
+        "What are the types of strabismus?",
+        "What are the correction methods and treatment options?",
+        "The possible treatment options are:",
+        "What are the eye exercises to do when you have strabismus?",
+        "Book your Initial Consultation",
+        "Looking for Expert Squint Correction in Punjab?",
+        "Book Consultation",
+        "Our Super-Specialties",
+        "Need Immediate Help?"
+      ],
+      "h5": [
+        "MBBS (MAMC DELHI), MD (AIIMS DELHI)"
+      ],
+      "h6": []
+    }
+  },
+  "content": {
+    "pageTitleBanner": "Squint Management & Alignment",
+    "breadcrumbs": [
+      {
+        "text": "Home",
+        "href": "/"
+      },
+      {
+        "text": "Surgeries",
+        "href": "/#services"
+      },
+      {
+        "text": "Squint Management & Alignment",
+        "href": null
+      }
+    ],
+    "wordCount": 1202,
+    "faqs": [],
+    "markdown": "# Squint Management & Alignment\n\n-   [Home](/)\n-   [Surgeries](/#services)\n-   Squint Management & Alignment\n\nStrabismus Alignment & Pediatric Eye Care\n\n## Squint Management & Alignment at Mitra Eye Hospital\n\n![Squint Management & Alignment](/assets/images/uploads/2025/11/DSC3304-scaled.jpg)\n\n![Dr Mayank Jain](/assets/images/uploads/2025/10/WhatsApp-Image-2025-10-03-at-9.53.25-AM.jpeg)\n\n### Dr Mayank Jain, MD\n\n##### MBBS (MAMC DELHI), MD (AIIMS DELHI)\n\nFellowship LVPEI Hyderabad, Fellow International Council Of Ophthalmology (UK), MRCS Edinburgh. Specialist in Pediatric Ophthalmology and Adult Strabismus Rectification.\n\n### Squint Eye Surgery in Punjab, Jalandhar, Phagwara\n\n#### What is Squint?\n\nSquint Eye Surgery in Punjab, Jalandhar, Phagwara, Squint or strabismus is a condition that leads to eye misalignment and eyes do not look in the one direction. In simple terms, the eyes do not focus on what the person is looking at. Like when the person is looking straight, the eyes may turn:\n\n-   Inwards\n-   Outwards\n-   Downwards\n-   Upwards\n\nIt is possible the misalignment will be constant or it will appear sometimes. In most cases, the problem occurs in children and there are chances adults will have it. In young children, the problem leads to weak eyesight. In case adults will have the problem due to trauma, working on the computer for a long time, brain lesions, and much more. Managing the condition in both cases is different. Squint management treatment cost in India can start from Rs 50,000 and can also go higher. At Mitra Eye Hospital, the doctor will completely evaluate your condition and then give you precise information about your treatment plan.\n\n#### **For A Clearer Tomorrow**\n\n#### What are the signs and symptoms of squint?\n\nThe signs and symptoms of squint are noticed at an early age. One of the eyes will not be able to look straight and sometimes minor squints will not be that noticeable. If the newborn or infant is extremely tired then they have cross-eyed, although that does not mean they have a squint. In such cases, it is important to consult the doctor. If you notice that your child turns their head when they are looking at you or one of the eyes is closed then it means they have double vision or quint. Make sure to consult the team of eye experts at Mitra Eye Hospital.\n\n#### What is a Lazy eye?\n\nStrabismus can lead to double vision if the problem comes back in adult age. The brain will ignore one of the eyes which avoids the chances of double vision.\n\n#### What are the causes of Strabismus?\n\nIt is possible the condition can be:  \n![Causes of Strabismus](/assets/images/uploads/2021/06/Possible-causes.jpg)\n\n-   Congenital, meaning a person is born with it\n-   Hereditary, or running in families, suggesting a genetic link\n-   The result of an illness or long-sightedness\n-   Due to a lesion on a cranial nerve\n\nIf you are not able to focus on the light which comes through the lens then it is referred to as refractive error. Other issues which can lead to this condition are:\n\n-   Myopia, or short-sightedness\n-   Hypermetropia, or long-sightedness\n-   Astigmatism, the cornea is not curved properly\n\nDue to refractive error, the eye will turn inward and this way focus will get better. Usually, the child will have this condition at the age of 2 years or after that.\n\n#### Can strabismus lead to other issues?\n\nHydrocephalus can also lead to strabismus. Under this condition, there are excess fluid build-ups which are in and around the brain. There are high chances it can lead to brain infection like measles and other genetic conditions.\n\n#### What are the types of strabismus?\n\nThere are different types of strabismus which include a ‘LAZY EYE’. Depending on the cause and the way they will turn will be different. The following condition will determine the type of strabismus you have:  \n![What are the types of strabismus](/assets/images/uploads/2021/06/Types-of-strabismus.jpg)\n\n**Hypertropia**\n\nEye Turns Upwards\n\n**Hypotropia**\n\nEye Turn Inwards\n\n**Esotropia**\n\nEye Turn Inwards\n\n**Exotropia**\n\nEye Turns Outwards\n\nYou must get the condition diagnosed at an early stage. It is important to get the treatment at the age of 6 years to get the condition treated properly.\n\n#### What are the correction methods and treatment options?\n\nThe squint correction will not happen on its own and it is essential to start the treatment at the early stage. Make sure that you do not miss out on any of the regular checkups. Treatment options of squint include wearing glasses to help the eyes look at the objects with no stress, wearing eye-patch on the eye functioning properly so that focus on another eye can help in reducing squint. Inserting Botulinum Toxin into an eye weakens the particular muscles and also helps the eyes to align and form the image. Many times doctors opt for corrective surgery measures that can help in restoring the appearance of the eyes, correct faulty co-ordinations in eyes that help in the formation of parallax facilitating perception of depth and 3-D vision, and also as a remedial measure for double vision. Surgery for squint rectification does not involve many risks and prolongs precautionary measures. It is a matter of a few hours, and patients can be back at home the same day.\n\n#### The possible treatment options are:\n\n-   **Glasses:** If hypermetropia, or long-sightedness, is causing the squint, glasses will help to correct it.\n-   **Eye patch:** Need to wear on the healthy, one with the squint, the patch can get over the other eye, and work better.\n-   **Botulinum toxin injection, or botox:** It is injected into the muscle surface of the eye. The doctor suggests the treatment to address the underlying cause and if symptoms appear all of a sudden. The botox will temporarily make the muscles weak and it will align the eye correctly.\n-   **Eye drops and eye exercises:** Both these things may help, make sure to consult the doctor to understand what is best for you.\n\nPrompt treatment will reduce the risk and complications. Moreover, the results will be effective when you take the right measures at the right time.\n\n#### What are the eye exercises to do when you have strabismus?\n\n-   Hold a pencil at your arm’s length, around midway between the eyes.\n-   Stare at the pencil while getting it close to the nose, and maintain a single image of it.\n-   Keep moving it forward to the nose until you are not able to see it as a single image.\n-   Hold the pencil at the closest point where a single image is possible.\n-   If a single image is not there then start again\n\n**Do you know?**  \n**One of the studies has shown that 20 Push-ups for 12 weeks can help the patients. It is easy, effective, and cost-free.**\n\n#### Book your Initial Consultation\n\nWell! You need to take proper care of your eyes, irrespective of age. If at any point in time, you notice something unusual or problematic with your child’s eyes or your eyes, you need to make a prompt decision & consult the best eye doctor in Punjab. Mitra Eye Hospital provides you the best eye care with affordable treatment every patient deserves.\n\n#### Looking for Expert Squint Correction in Punjab?\n\nExperience precision eye surgery with 30+ years of clinical excellence, NABH accreditation, and cashless insurance tie-ups.\n\n[Book Visit Now](/#appointment-booking)\n\n#### Book Consultation\n\nGet specialist eye care without waiting. Fill in your details below:\n\n \n\nSelect Eye Care Service Wavelight Plus InnovEyes Robotic Cataract Surgery Blade-Free LASIK Laser Contoura Vision Surgery Vitreo-Retina Care Glaucoma Treatment Squint Alignment Oculoplastic Surgery General Eye Checkup\n\nConfirm Appointment\n\n100% Confidential Instant Confirmation\n\n#### Our Super-Specialties\n\n-   [InnovEyes HD LASIK](/wavelight-plus-innoveyes/)\n-   [Blade Free Cataract](/service/cataract-surgery/)\n-   [LASIK Laser Surgery](/service/lasik-surgery/)\n-   [Contoura Vision](/service/contoura-vision/)\n-   [Vitreo-Retina Surgery](/service/vitreo-retina-surgery/)\n-   [Glaucoma Treatment](/service/glaucoma-management/)\n-   [Squint Alignment](/service/squint-management/)\n-   [Oculoplastic Surgery](/service/oculoplastic-surgery/)\n\n#### Need Immediate Help?\n\nSpeak directly to our senior patient coordinators or consult on WhatsApp:\n\n[\n\nCall Hospital Directly +91 95011-16997\n\n](tel:9501116997)[\n\nChat on WhatsApp Instant Doctor Query\n\n](https://wa.me/919501116997?text=Hello%20Mitra%20Eye%20Hospital,%20I%20would%20like%20to%20inquire%20about%20an%20appointment.)\n\nWorking Hours: Mon – Sat: 10:00 AM – 6:00 PM  \nSunday: 10:00 AM – 2:00 PM",
+    "plainText": "Squint Management & Alignment Home Surgeries Squint Management & Alignment Strabismus Alignment & Pediatric Eye Care Squint Management & Alignment at Mitra Eye Hospital Dr Mayank Jain, MD MBBS (MAMC DELHI), MD (AIIMS DELHI) Fellowship LVPEI Hyderabad, Fellow International Council Of Ophthalmology (UK), MRCS Edinburgh. Specialist in Pediatric Ophthalmology and Adult Strabismus Rectification. Squint Eye Surgery in Punjab, Jalandhar, PhagwaraWhat is Squint?Squint Eye Surgery in Punjab, Jalandhar, Phagwara, Squint or strabismus is a condition that leads to eye misalignment and eyes do not look in the one direction. In simple terms, the eyes do not focus on what the person is looking at. Like when the person is looking straight, the eyes may turn:InwardsOutwardsDownwardsUpwardsIt is possible the misalignment will be constant or it will appear sometimes. In most cases, the problem occurs in children and there are chances adults will have it. In young children, the problem leads to weak eyesight. In case adults will have the problem due to trauma, working on the computer for a long time, brain lesions, and much more. Managing the condition in both cases is different. Squint management treatment cost in India can start from Rs 50,000 and can also go higher. At Mitra Eye Hospital, the doctor will completely evaluate your condition and then give you precise information about your treatment plan.For A Clearer TomorrowWhat are the signs and symptoms of squint?The signs and symptoms of squint are noticed at an early age. One of the eyes will not be able to look straight and sometimes minor squints will not be that noticeable. If the newborn or infant is extremely tired then they have cross-eyed, although that does not mean they have a squint. In such cases, it is important to consult the doctor. If you notice that your child turns their head when they are looking at you or one of the eyes is closed then it means they have double vision or quint. Make sure to consult the team of eye experts at Mitra Eye Hospital.What is a Lazy eye?Strabismus can lead to double vision if the problem comes back in adult age. The brain will ignore one of the eyes which avoids the chances of double vision.What are the causes of Strabismus?It is possible the condition can be: Congenital, meaning a person is born with itHereditary, or running in families, suggesting a genetic linkThe result of an illness or long-sightednessDue to a lesion on a cranial nerveIf you are not able to focus on the light which comes through the lens then it is referred to as refractive error. Other issues which can lead to this condition are:Myopia, or short-sightednessHypermetropia, or long-sightednessAstigmatism, the cornea is not curved properlyDue to refractive error, the eye will turn inward and this way focus will get better. Usually, the child will have this condition at the age of 2 years or after that.Can strabismus lead to other issues?Hydrocephalus can also lead to strabismus. Under this condition, there are excess fluid build-ups which are in and around the brain. There are high chances it can lead to brain infection like measles and other genetic conditions.What are the types of strabismus?There are different types of strabismus which include a ‘LAZY EYE’. Depending on the cause and the way they will turn will be different. The following condition will determine the type of strabismus you have: HypertropiaEye Turns UpwardsHypotropiaEye Turn InwardsEsotropiaEye Turn InwardsExotropiaEye Turns OutwardsYou must get the condition diagnosed at an early stage. It is important to get the treatment at the age of 6 years to get the condition treated properly.What are the correction methods and treatment options?The squint correction will not happen on its own and it is essential to start the treatment at the early stage. Make sure that you do not miss out on any of the regular checkups. Treatment options of squint include wearing glasses to help the eyes look at the objects with no stress, wearing eye-patch on the eye functioning properly so that focus on another eye can help in reducing squint. Inserting Botulinum Toxin into an eye weakens the particular muscles and also helps the eyes to align and form the image. Many times doctors opt for corrective surgery measures that can help in restoring the appearance of the eyes, correct faulty co-ordinations in eyes that help in the formation of parallax facilitating perception of depth and 3-D vision, and also as a remedial measure for double vision. Surgery for squint rectification does not involve many risks and prolongs precautionary measures. It is a matter of a few hours, and patients can be back at home the same day.The possible treatment options are:Glasses: If hypermetropia, or long-sightedness, is causing the squint, glasses will help to correct it.Eye patch: Need to wear on the healthy, one with the squint, the patch can get over the other eye, and work better.Botulinum toxin injection, or botox: It is injected into the muscle surface of the eye. The doctor suggests the treatment to address the underlying cause and if symptoms appear all of a sudden. The botox will temporarily make the muscles weak and it will align the eye correctly.Eye drops and eye exercises: Both these things may help, make sure to consult the doctor to understand what is best for you.Prompt treatment will reduce the risk and complications. Moreover, the results will be effective when you take the right measures at the right time.What are the eye exercises to do when you have strabismus?Hold a pencil at your arm’s length, around midway between the eyes.Stare at the pencil while getting it close to the nose, and maintain a single image of it.Keep moving it forward to the nose until you are not able to see it as a single image.Hold the pencil at the closest point where a single image is possible.If a single image is not there then start againDo you know? One of the studies has shown that 20 Push-ups for 12 weeks can help the patients. It is easy, effective, and cost-free.Book your Initial ConsultationWell! You need to take proper care of your eyes, irrespective of age. If at any point in time, you notice something unusual or problematic with your child’s eyes or your eyes, you need to make a prompt decision & consult the best eye doctor in Punjab. Mitra Eye Hospital provides you the best eye care with affordable treatment every patient deserves. Looking for Expert Squint Correction in Punjab? Experience precision eye surgery with 30+ years of clinical excellence, NABH accreditation, and cashless insurance tie-ups. Book Visit Now Book Consultation Get specialist eye care without waiting. Fill in your details below: Select Eye Care Service Wavelight Plus InnovEyes Robotic Cataract Surgery Blade-Free LASIK Laser Contoura Vision Surgery Vitreo-Retina Care Glaucoma Treatment Squint Alignment Oculoplastic Surgery General Eye Checkup Confirm Appointment 100% Confidential Instant Confirmation Our Super-Specialties InnovEyes HD LASIK Blade Free Cataract LASIK Laser Surgery Contoura Vision Vitreo-Retina Surgery Glaucoma Treatment Squint Alignment Oculoplastic Surgery Need Immediate Help? Speak directly to our senior patient coordinators or consult on WhatsApp: Call Hospital Directly +91 95011-16997 Chat on WhatsApp Instant Doctor Query Working Hours: Mon – Sat: 10:00 AM – 6:00 PM Sunday: 10:00 AM – 2:00 PM",
+    "mainHtml": "<!-- Main Header -->\n        \n        <!-- main-header end -->\n\n        <!-- Mobile Menu -->\n        \n        <!-- End Mobile Menu -->\n\n<!-- Page Title -->\n<section class=\"page-title\">\n    <div class=\"bg-layer\" style=\"background-image: url(/assets/images/background/banner-patient-care.jpg); background-position: center right; background-size: cover;\"></div>\n    <div class=\"auto-container\">\n        <div class=\"content-box\">\n            <h1>Squint Management &amp; Alignment</h1>\n            <ul class=\"bread-crumb clearfix\">\n                <li><a href=\"/\">Home</a></li>\n                <li><a href=\"/#services\">Surgeries</a></li>\n                <li>Squint Management &amp; Alignment</li>\n            </ul>\n        </div>\n    </div>\n</section>\n<!-- End Page Title -->\n\n<!-- Service Details Section -->\n<section class=\"sidebar-page-container service-page-wide p_relative\" style=\"padding: 45px 0 55px;\">\n    <div class=\"auto-container\">\n        <div class=\"row gx-lg-3 gx-3 clearfix\">\n            \n            <!-- Wide Content Side -->\n            <div class=\"col-lg-9 col-xl-9 content-side content-side-wide\">\n                <div class=\"service-details-content\">\n                    <div class=\"content-style-one mb-4\">\n                        \n                        <span class=\"badge px-3 py-2 mb-3\" style=\"background: rgba(0, 163, 196, 0.12); color: #00A3C4; font-size: 0.9rem; font-weight: 700; border-radius: 20px;\">\n                            Strabismus Alignment &amp; Pediatric Eye Care\n                        </span>\n                        \n                        <h2 style=\"font-size: 2.35rem; font-weight: 800; color: #003B73; margin-bottom: 22px; line-height: 1.25;\">\n                            Squint Management &amp; Alignment at Mitra Eye Hospital\n                        </h2>\n\n                        <!-- Featured Service Hero Image -->\n                        <div class=\"mb-5\">\n                            <figure class=\"m-0 img-zoom-wrap hover-lift\" style=\"border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0, 59, 115, 0.12); max-height: 400px; background: #F8FAFD;\">\n                                <img src=\"/assets/images/uploads/2025/11/DSC3304-scaled.jpg\" alt=\"Squint Management &amp; Alignment\" style=\"width: 100%; height: 380px; object-fit: contain;\">\n                            </figure>\n                        </div>\n\n                        <!-- Doctor Profile Card -->\n                        <div class=\"card p-4 mb-5 border-0 shadow-sm\" style=\"background: #F8FAFD; border-radius: 16px; border-left: 5px solid #00A3C4;\">\n                            <div class=\"row align-items-center\">\n                                <div class=\"col-md-4 text-center mb-3 mb-md-0\">\n                                    <img src=\"/assets/images/uploads/2025/10/WhatsApp-Image-2025-10-03-at-9.53.25-AM.jpeg\" alt=\"Dr Mayank Jain\" class=\"img-fluid rounded-3 shadow-sm\" style=\"max-height: 240px; object-fit: contain;\">\n                                </div>\n                                <div class=\"col-md-8\">\n                                    <h3 style=\"font-size: 1.5rem; font-weight: 800; color: #003B73; margin-bottom: 6px;\">Dr Mayank Jain, MD</h3>\n                                    <h5 style=\"font-size: 1.05rem; font-weight: 700; color: #00A3C4; margin-bottom: 12px;\">MBBS (MAMC DELHI), MD (AIIMS DELHI)</h5>\n                                    <p style=\"font-size: 0.95rem; color: #4A5568; line-height: 1.7; margin: 0;\">\n                                        Fellowship LVPEI Hyderabad, Fellow International Council Of Ophthalmology (UK), MRCS Edinburgh. Specialist in Pediatric Ophthalmology and Adult Strabismus Rectification.\n                                    </p>\n                                </div>\n                            </div>\n                        </div>\n\n<h3 style=\"font-size: 1.75rem; font-weight: 800; color: #003B73; margin: 32px 0 16px;\">Squint Eye Surgery in Punjab, Jalandhar, Phagwara</h3><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">What is Squint?</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">Squint Eye Surgery in Punjab, Jalandhar, Phagwara, Squint or strabismus is a condition that leads to eye misalignment and eyes do not look in the one direction. In simple terms, the eyes do not focus on what the person is looking at. Like when the person is looking straight, the eyes may turn:</p><ul class=\"service-points-list\" style=\"margin-bottom: 24px; padding-left: 20px; font-size: 1.02rem; color: #4A5568; line-height: 1.8;\"><li>Inwards</li><li>Outwards</li><li>Downwards</li><li>Upwards</li></ul><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">It is possible the misalignment will be constant or it will appear sometimes. In most cases, the problem occurs in children and there are chances adults will have it. In young children, the problem leads to weak eyesight. In case adults will have the problem due to trauma, working on the computer for a long time, brain lesions, and much more. Managing the condition in both cases is different. Squint management treatment cost in India can start from Rs 50,000 and can also go higher. At Mitra Eye Hospital, the doctor will completely evaluate your condition and then give you precise information about your treatment plan.</p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px; text-align: center;\"><strong>For A Clearer Tomorrow</strong></h4><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">What are the signs and symptoms of squint?</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">The signs and symptoms of squint are noticed at an early age. One of the eyes will not be able to look straight and sometimes minor squints will not be that noticeable. If the newborn or infant is extremely tired then they have cross-eyed, although that does not mean they have a squint. In such cases, it is important to consult the doctor. If you notice that your child turns their head when they are looking at you or one of the eyes is closed then it means they have double vision or quint. Make sure to consult the team of eye experts at Mitra Eye Hospital.</p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">What is a Lazy eye?</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">Strabismus can lead to double vision if the problem comes back in adult age. The brain will ignore one of the eyes which avoids the chances of double vision.</p></div></div><div class=\"row\"><div class=\"col-md-12\" style=\"text-align: left;\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">What are the causes of Strabismus?</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">It is possible the condition can be:<br>\n<img class=\"img-fluid rounded shadow-sm my-3\" style=\"max-height: 380px; object-fit: contain;\" decoding=\"async\" src=\"/assets/images/uploads/2021/06/Possible-causes.jpg\" alt=\"Causes of Strabismus\" width=\"508\" height=\"534\"></p><ul class=\"service-points-list\" style=\"margin-bottom: 24px; padding-left: 20px; font-size: 1.02rem; color: #4A5568; line-height: 1.8;\"><li>Congenital, meaning a person is born with it</li><li>Hereditary, or running in families, suggesting a genetic link</li><li>The result of an illness or long-sightedness</li><li>Due to a lesion on a cranial nerve</li></ul><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">If you are not able to focus on the light which comes through the lens then it is referred to as refractive error. Other issues which can lead to this condition are:</p><ul class=\"service-points-list\" style=\"margin-bottom: 24px; padding-left: 20px; font-size: 1.02rem; color: #4A5568; line-height: 1.8;\"><li>Myopia, or short-sightedness</li><li>Hypermetropia, or long-sightedness</li><li>Astigmatism, the cornea is not curved properly</li></ul><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">Due to refractive error, the eye will turn inward and this way focus will get better. Usually, the child will have this condition at the age of 2 years or after that.</p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">Can strabismus lead to other issues?</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">Hydrocephalus can also lead to strabismus. Under this condition, there are excess fluid build-ups which are in and around the brain. There are high chances it can lead to brain infection like measles and other genetic conditions.</p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">What are the types of strabismus?</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">There are different types of strabismus which include a ‘LAZY EYE’. Depending on the cause and the way they will turn will be different. The following condition will determine the type of strabismus you have:<br>\n<img class=\"img-fluid rounded shadow-sm my-3\" style=\"max-height: 380px; object-fit: contain;\" decoding=\"async\" src=\"/assets/images/uploads/2021/06/Types-of-strabismus.jpg\" alt=\"What are the types of strabismus\" width=\"562\" height=\"421\"></p><div class=\"table-responsive my-4\"><table class=\"table table-bordered table-striped\" style=\"border-radius: 12px; overflow: hidden;\"><tbody><tr><td><b>Hypertropia</b></td><td>Eye Turns Upwards</td></tr><tr><td><b>Hypotropia</b></td><td>Eye Turn Inwards</td></tr><tr><td><b>Esotropia</b></td><td>Eye Turn Inwards</td></tr><tr><td><b>Exotropia</b></td><td>Eye Turns Outwards</td></tr></tbody></table></div><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">You must get the condition diagnosed at an early stage. It is important to get the treatment at the age of 6 years to get the condition treated properly.</p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">What are the correction methods and treatment options?</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">The squint correction will not happen on its own and it is essential to start the treatment at the early stage. Make sure that you do not miss out on any of the regular checkups. Treatment options of squint include wearing glasses to help the eyes look at the objects with no stress, wearing eye-patch on the eye functioning properly so that focus on another eye can help in reducing squint. Inserting Botulinum Toxin into an eye weakens the particular muscles and also helps the eyes to align and form the image. Many times doctors opt for corrective surgery measures that can help in restoring the appearance of the eyes, correct faulty co-ordinations in eyes that help in the formation of parallax facilitating perception of depth and 3-D vision, and also as a remedial measure for double vision. Surgery for squint rectification does not involve many risks and prolongs precautionary measures. It is a matter of a few hours, and patients can be back at home the same day.</p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">The possible treatment options are:</h4><ul class=\"service-points-list\" style=\"margin-bottom: 24px; padding-left: 20px; font-size: 1.02rem; color: #4A5568; line-height: 1.8;\"><li><b>Glasses: </b>If hypermetropia, or long-sightedness, is causing the squint, glasses will help to correct it.</li><li><b>Eye patch: </b>Need to wear on the healthy, one with the squint, the patch can get over the other eye, and work better.</li><li><b>Botulinum toxin injection, or botox: </b>It is injected into the muscle surface of the eye. The doctor suggests the treatment to address the underlying cause and if symptoms appear all of a sudden. The botox will temporarily make the muscles weak and it will align the eye correctly.</li><li><b>Eye drops and eye exercises: </b>Both these things may help, make sure to consult the doctor to understand what is best for you.</li></ul><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">Prompt treatment will reduce the risk and complications. Moreover, the results will be effective when you take the right measures at the right time.</p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">What are the eye exercises to do when you have strabismus?</h4><ul class=\"service-points-list\" style=\"margin-bottom: 24px; padding-left: 20px; font-size: 1.02rem; color: #4A5568; line-height: 1.8;\"><li>Hold a pencil at your arm’s length, around midway between the eyes.</li><li>Stare at the pencil while getting it close to the nose, and maintain a single image of it.</li><li>Keep moving it forward to the nose until you are not able to see it as a single image.</li><li>Hold the pencil at the closest point where a single image is possible.</li><li>If a single image is not there then start again</li></ul><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\"><strong>Do you know?</strong><br>\n<strong>One of the studies has shown that 20 Push-ups for 12 weeks can help the patients. It is easy, effective, and cost-free.</strong></p></div></div><div class=\"row\"><div class=\"col-md-12\"><h4 style=\"font-size: 1.45rem; font-weight: 700; color: #003B73; margin: 28px 0 14px;\">Book your Initial Consultation</h4><p style=\"font-size: 1.05rem; color: #4A5568; line-height: 1.85; margin-bottom: 20px;\">Well! You need to take proper care of your eyes, irrespective of age. If at any point in time, you notice something unusual or problematic with your child’s eyes or your eyes, you need to make a prompt decision &amp; consult the best eye doctor in Punjab. Mitra Eye Hospital provides you the best eye care with affordable treatment every patient deserves.</p>\n\n                        <!-- Quick Assurance Highlight Banner -->\n                        <div class=\"p-4 p-md-5 my-5 hover-lift\" style=\"background: linear-gradient(135deg, #F0F9FB 0%, #E6F4F8 100%); border-radius: 20px; border-left: 5px solid #00A3C4;\">\n                            <div class=\"row align-items-center\">\n                                <div class=\"col-md-8 mb-3 mb-md-0\">\n                                    <h4 style=\"font-size: 1.35rem; font-weight: 800; color: #003B73; margin-bottom: 8px;\">\n                                        Looking for Expert Squint Correction in Punjab?\n                                    </h4>\n                                    <p style=\"font-size: 0.95rem; color: #4A5568; line-height: 1.6; margin: 0;\">\n                                        Experience precision eye surgery with 30+ years of clinical excellence, NABH accreditation, and cashless insurance tie-ups.\n                                    </p>\n                                </div>\n                                <div class=\"col-md-4 text-md-end\">\n                                    <a href=\"/#appointment-booking\" class=\"theme-btn btn-one\" style=\"padding: 12px 24px; font-size: 0.95rem;\">\n                                        Book Visit Now <i class=\"fas fa-arrow-right ms-2\"></i>\n                                    </a>\n                                </div>\n                            </div>\n                        </div>\n\n                    </div>\n                </div>\n            </div>\n\n            <!-- Compact Sidebar Side -->\n            <div class=\"col-lg-3 col-xl-3 sidebar-side sidebar-side-compact\">\n                <div class=\"page-sidebar-wrap\">\n    \n    <!-- Quick Appointment Booking Form Widget -->\n    <div class=\"sidebar-appointment-form\">\n        <h4 class=\"form-title\">\n            <i class=\"fas fa-calendar-check me-2\" style=\"color: #00A3C4;\"></i> Book Consultation\n        </h4>\n        <p class=\"form-subtitle\">\n            Get specialist eye care without waiting. Fill in your details below:\n        </p>\n        \n        <form action=\"/api/submit-inquiry.php\" method=\"POST\" class=\"sidebar-booking-form\">\n            <input type=\"hidden\" name=\"source_page\" value=\"/service/squint-management/\">\n            <div style=\"position: absolute !important; left: -9999px !important; top: -9999px !important; width: 0 !important; height: 0 !important; overflow: hidden !important; visibility: hidden !important; opacity: 0 !important;\" aria-hidden=\"true\">\n                <input type=\"text\" name=\"user_website_hp\" value=\"\" tabindex=\"-1\" autocomplete=\"off\">\n                <input type=\"text\" name=\"patient_fax_hp\" value=\"\" tabindex=\"-1\" autocomplete=\"off\">\n            </div>\n            <div class=\"form-group position-relative mb-3\">\n                <input type=\"text\" name=\"name\" class=\"form-control\" placeholder=\"Patient Full Name\" required=\"\">\n                <i class=\"fas fa-user form-icon\"></i>\n            </div>\n            \n            <div class=\"form-group position-relative mb-3\">\n                <input type=\"tel\" name=\"phone\" class=\"form-control\" placeholder=\"Mobile / WhatsApp Number\" pattern=\"[6-9][0-9]{9}\" maxlength=\"10\" title=\"Please enter valid 10-digit mobile number\" required=\"\">\n                <i class=\"fas fa-phone form-icon\"></i>\n            </div>\n\n            <div class=\"form-group position-relative mb-3\">\n                <select name=\"service\" class=\"form-select form-control ignore\" required=\"\">\n                    <option value=\"\" disabled=\"\" selected=\"\">Select Eye Care Service</option>\n                    <option value=\"InnovEyes LASIK\">Wavelight Plus InnovEyes</option>\n                    <option value=\"Robotic Cataract\">Robotic Cataract Surgery</option>\n                    <option value=\"LASIK Laser\">Blade-Free LASIK Laser</option>\n                    <option value=\"Contoura Vision\">Contoura Vision Surgery</option>\n                    <option value=\"Vitreo-Retina\">Vitreo-Retina Care</option>\n                    <option value=\"Glaucoma\">Glaucoma Treatment</option>\n                    <option value=\"Squint Care\" selected=\"\">Squint Alignment</option>\n                    <option value=\"Oculoplastic\">Oculoplastic Surgery</option>\n                    <option value=\"General Eye Checkup\">General Eye Checkup</option>\n                </select>\n                <i class=\"fas fa-stethoscope form-icon\"></i>\n            </div>\n\n            <div class=\"form-group position-relative mb-3\">\n                <input type=\"date\" name=\"preferred_date\" class=\"form-control\" required=\"\" min=\"2026-12-07\">\n                <i class=\"fas fa-calendar-alt form-icon\"></i>\n            </div>\n\n            <div class=\"mb-3\" style=\"max-width: 100%; overflow: hidden;\"><div class=\"cf-turnstile\" data-sitekey=\"0x4AAAAAAGhDFeKEsUoPWhNj\" data-theme=\"light\" data-size=\"flexible\"></div></div>\n            <button type=\"submit\" class=\"submit-btn\">\n                <span>Confirm Appointment</span>\n                <i class=\"fas fa-arrow-right\"></i>\n            </button>\n\n            <div class=\"form-badge-strip\">\n                <span><i class=\"fas fa-shield-alt\"></i> 100% Confidential</span>\n                <span><i class=\"fas fa-bolt\"></i> Instant Confirmation</span>\n            </div>\n        </form>\n    </div>\n\n    <!-- Surgeries Navigation Menu Widget -->\n    <div class=\"widget-box p-4 mb-4 hover-lift\" style=\"background: #ffffff; border-radius: 20px; border: 1px solid #EDF2F7; box-shadow: 0 10px 30px rgba(0, 59, 115, 0.05);\">\n        <h4 style=\"font-size: 1.25rem; font-weight: 800; color: #003B73; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 2px solid #00A3C4;\">\n            Our Super-Specialties\n        </h4>\n        <ul class=\"category-list clearfix\" style=\"list-style: none; padding: 0; margin: 0;\">\n            <li style=\"margin-bottom: 10px;\">\n                <a href=\"/wavelight-plus-innoveyes/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded \" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-eye me-2\" style=\"color: #00A3C4;\"></i> InnovEyes HD LASIK</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n            <li style=\"margin-bottom: 10px;\">\n                <a href=\"/service/cataract-surgery/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded \" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-bullseye me-2\" style=\"color: #00A3C4;\"></i> Blade Free Cataract</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n            <li style=\"margin-bottom: 10px;\">\n                <a href=\"/service/lasik-surgery/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded \" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-glasses me-2\" style=\"color: #00A3C4;\"></i> LASIK Laser Surgery</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n            <li style=\"margin-bottom: 10px;\">\n                <a href=\"/service/contoura-vision/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded \" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-certificate me-2\" style=\"color: #00A3C4;\"></i> Contoura Vision</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n            <li style=\"margin-bottom: 10px;\">\n                <a href=\"/service/vitreo-retina-surgery/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded \" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-microscope me-2\" style=\"color: #00A3C4;\"></i> Vitreo-Retina Surgery</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n            <li style=\"margin-bottom: 10px;\">\n                <a href=\"/service/glaucoma-management/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded \" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-procedures me-2\" style=\"color: #00A3C4;\"></i> Glaucoma Treatment</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n            <li style=\"margin-bottom: 10px;\">\n                <a href=\"/service/squint-management/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded active-nav\" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-user-injured me-2\" style=\"color: #00A3C4;\"></i> Squint Alignment</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n            <li>\n                <a href=\"/service/oculoplastic-surgery/\" class=\"sidebar-nav-item d-flex align-items-center justify-content-between p-3 rounded \" style=\"text-decoration: none; font-weight: 600;\">\n                    <span><i class=\"fas fa-user-md me-2\" style=\"color: #00A3C4;\"></i> Oculoplastic Surgery</span>\n                    <i class=\"fas fa-angle-right\"></i>\n                </a>\n            </li>\n        </ul>\n    </div>\n\n    <!-- Direct Helpline & WhatsApp Widget (Sticky on scroll) -->\n    <div class=\"widget-box sidebar-sticky-widget p-4 text-white hover-lift\" style=\"background: linear-gradient(135deg, #003B73 0%, #002347 100%) !important; border-radius: 20px !important; box-shadow: 0 12px 35px rgba(0, 59, 115, 0.22) !important; color: #ffffff !important;\">\n        <h4 style=\"font-size: 1.25rem; font-weight: 800; color: #ffffff !important; margin-bottom: 12px;\">\n            Need Immediate Help?\n        </h4>\n        <p style=\"font-size: 0.92rem; color: rgba(255, 255, 255, 0.88) !important; margin-bottom: 18px; line-height: 1.55;\">\n            Speak directly to our senior patient coordinators or consult on WhatsApp:\n        </p>\n\n        <a href=\"tel:9501116997\" class=\"helpline-call-btn d-flex align-items-center p-3 mb-2 rounded text-white\" style=\"background: rgba(255, 255, 255, 0.12) !important; border: 1px solid rgba(255, 255, 255, 0.18) !important; color: #ffffff !important; text-decoration: none;\">\n            <div style=\"width: 38px; height: 38px; border-radius: 50%; background: #00A3C4; display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-right: 12px; flex-shrink: 0; color: #ffffff;\">\n                <i class=\"fas fa-phone\"></i>\n            </div>\n            <div>\n                <small style=\"display: block; font-size: 0.75rem; color: rgba(255, 255, 255, 0.85) !important;\">Call Hospital Directly</small>\n                <span style=\"font-weight: 700; font-size: 1.05rem; color: #ffffff !important;\">+91 95011-16997</span>\n            </div>\n        </a>\n\n        <a href=\"https://wa.me/919501116997?text=Hello%20Mitra%20Eye%20Hospital,%20I%20would%20like%20to%20inquire%20about%20an%20appointment.\" target=\"_blank\" class=\"helpline-whatsapp-btn d-flex align-items-center p-3 rounded text-white\" style=\"background: rgba(37, 211, 102, 0.22) !important; border: 1px solid rgba(37, 211, 102, 0.45) !important; color: #ffffff !important; text-decoration: none;\">\n            <div style=\"width: 38px; height: 38px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; margin-right: 12px; flex-shrink: 0; color: #ffffff;\">\n                <i class=\"fab fa-whatsapp\"></i>\n            </div>\n            <div>\n                <small style=\"display: block; font-size: 0.75rem; color: rgba(255, 255, 255, 0.88) !important;\">Chat on WhatsApp</small>\n                <span style=\"font-weight: 700; font-size: 1.05rem; color: #ffffff !important;\">Instant Doctor Query</span>\n            </div>\n        </a>\n\n        <div class=\"pt-3 mt-3 border-top\" style=\"border-color: rgba(255,255,255,0.18) !important;\">\n            <small style=\"display: block; color: rgba(255,255,255,0.85) !important; font-size: 0.78rem;\">Working Hours:</small>\n            <span class=\"timing-weekday\" style=\"font-size: 0.88rem; font-weight: 600; color: #ffffff !important;\">Mon – Sat: 10:00 AM – 6:00 PM</span><br>\n            <small class=\"timing-sunday\" style=\"color: #00E5FF !important; font-weight: 700;\">Sunday: 10:00 AM – 2:00 PM</small>\n        </div>\n    </div>\n\n</div>\n\n            </div>\n\n        </div>\n    </div>\n</section>\n\n        <!-- Main Footer -->\n        \n        <!-- main-footer end -->\n\n        <!-- Floating Action Badges & Buttons (Icon on right end, tucked in, slides out on hover) -->\n        \n\n        \n\n        <!-- Mobile Sticky Bottom Action Bar (Only visible on mobile screens) -->\n        \n\n        <!-- Scroll to Top -->"
+  },
+  "media": {
+    "images": [
+      {
+        "originalUrl": "/assets/images/logo/logo.png",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/logo/logo.png",
+        "localPath": "/assets/images/logo/logo.png",
+        "alt": "Mitra Eye Hospital & LASIK Laser Centre",
+        "width": "216",
+        "height": "82",
+        "sourceType": "img"
+      },
+      {
+        "originalUrl": "/assets/images/uploads/2025/11/DSC3304-scaled.jpg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/uploads/2025/11/DSC3304-scaled.jpg",
+        "localPath": "/assets/images/uploads/2025/11/DSC3304-scaled.jpg",
+        "alt": "Squint Management & Alignment",
+        "width": null,
+        "height": null,
+        "sourceType": "img"
+      },
+      {
+        "originalUrl": "/assets/images/uploads/2025/10/WhatsApp-Image-2025-10-03-at-9.53.25-AM.jpeg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/uploads/2025/10/WhatsApp-Image-2025-10-03-at-9.53.25-AM.jpeg",
+        "localPath": "/assets/images/uploads/2025/10/WhatsApp-Image-2025-10-03-at-9.53.25-AM.jpeg",
+        "alt": "Dr Mayank Jain",
+        "width": null,
+        "height": null,
+        "sourceType": "img"
+      },
+      {
+        "originalUrl": "/assets/images/uploads/2021/06/Possible-causes.jpg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/uploads/2021/06/Possible-causes.jpg",
+        "localPath": "/assets/images/uploads/2021/06/Possible-causes.jpg",
+        "alt": "Causes of Strabismus",
+        "width": "508",
+        "height": "534",
+        "sourceType": "img"
+      },
+      {
+        "originalUrl": "/assets/images/uploads/2021/06/Types-of-strabismus.jpg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/uploads/2021/06/Types-of-strabismus.jpg",
+        "localPath": "/assets/images/uploads/2021/06/Types-of-strabismus.jpg",
+        "alt": "What are the types of strabismus",
+        "width": "562",
+        "height": "421",
+        "sourceType": "img"
+      },
+      {
+        "originalUrl": "/assets/images/logo/footer-logo.png",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/logo/footer-logo.png",
+        "localPath": "/assets/images/logo/footer-logo.png",
+        "alt": "Mitra Eye Hospital & LASIK Laser Centre",
+        "width": "353",
+        "height": "134",
+        "sourceType": "img"
+      },
+      {
+        "originalUrl": "https://www.mitraeyehospital.com/assets/images/background/banner-patient-care.jpg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/background/banner-patient-care.jpg",
+        "localPath": "/assets/images/background/banner-patient-care.jpg",
+        "alt": "",
+        "width": null,
+        "height": null,
+        "sourceType": "inline-bg"
+      },
+      {
+        "originalUrl": "/assets/images/logo/logo-mitra.jpg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/logo/logo-mitra.jpg",
+        "localPath": "/assets/images/logo/logo-mitra.jpg",
+        "alt": "",
+        "width": null,
+        "height": null,
+        "sourceType": "og:image"
+      },
+      {
+        "originalUrl": "https://www.mitraeyehospital.com/assets/images/logo/favicon.jpg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/logo/favicon.jpg",
+        "localPath": "/assets/images/logo/favicon.jpg",
+        "alt": "",
+        "width": null,
+        "height": null,
+        "sourceType": "favicon"
+      },
+      {
+        "originalUrl": "https://www.mitraeyehospital.com/assets/images/banner/hero-video-thumb.jpg",
+        "resolvedUrl": "https://www.mitraeyehospital.com/assets/images/banner/hero-video-thumb.jpg",
+        "localPath": "/assets/images/banner/hero-video-thumb.jpg",
+        "alt": "",
+        "width": null,
+        "height": null,
+        "sourceType": "preload"
+      }
+    ],
+    "videos": [],
+    "documents": []
+  },
+  "assets": {
+    "stylesheets": [
+      "https://www.mitraeyehospital.com/assets/css/bundle.min.css?v=1.1",
+      "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap",
+      "https://www.mitraeyehospital.com/assets/css/font-awesome-all.css?v=2.0",
+      "https://www.mitraeyehospital.com/assets/css/flaticon.css?v=2.0",
+      "https://www.mitraeyehospital.com/assets/css/owl.css?v=1.1",
+      "https://www.mitraeyehospital.com/assets/css/jquery.fancybox.min.css?v=1.1",
+      "https://www.mitraeyehospital.com/assets/css/animate.css?v=1.1",
+      "https://www.mitraeyehospital.com/assets/css/elpath.css?v=1.1",
+      "https://www.mitraeyehospital.com/assets/css/jquery-ui.css?v=1.1"
+    ],
+    "scripts": [
+      "https://challenges.cloudflare.com/turnstile/v0/api.js",
+      "https://www.mitraeyehospital.com/assets/js/jquery.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/popper.min.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/bootstrap.min.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/owl.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/wow.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/validation.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/jquery.fancybox.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/appear.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/scrollbar.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/isotope.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/jquery-ui.js?v=1.1",
+      "https://www.mitraeyehospital.com/assets/js/script.js?v=8.3"
+    ]
+  },
+  "links": {
+    "internal": [
+      "https://www.mitraeyehospital.com/",
+      "https://www.mitraeyehospital.com/about-us/",
+      "https://www.mitraeyehospital.com/vision-mission/",
+      "https://www.mitraeyehospital.com/technology/",
+      "https://www.mitraeyehospital.com/dr-akshay-mitra/",
+      "https://www.mitraeyehospital.com/dr-harinder-mitra/",
+      "https://www.mitraeyehospital.com/wavelight-plus-innoveyes/",
+      "https://www.mitraeyehospital.com/service/cataract-surgery/",
+      "https://www.mitraeyehospital.com/service/lasik-surgery/",
+      "https://www.mitraeyehospital.com/service/contoura-vision/",
+      "https://www.mitraeyehospital.com/service/vitreo-retina-surgery/",
+      "https://www.mitraeyehospital.com/service/glaucoma-management/",
+      "https://www.mitraeyehospital.com/service/squint-management/",
+      "https://www.mitraeyehospital.com/service/oculoplastic-surgery/",
+      "https://www.mitraeyehospital.com/keratoconus/",
+      "https://www.mitraeyehospital.com/diabetic-retinopathy/",
+      "https://www.mitraeyehospital.com/retinal-detachment/",
+      "https://www.mitraeyehospital.com/amblyopia/",
+      "https://www.mitraeyehospital.com/red-eyes/",
+      "https://www.mitraeyehospital.com/floaters/",
+      "https://www.mitraeyehospital.com/night-blindness/",
+      "https://www.mitraeyehospital.com/general-eye-examination/",
+      "https://www.mitraeyehospital.com/paediatric-eye-care/",
+      "https://www.mitraeyehospital.com/eye-strain/",
+      "https://www.mitraeyehospital.com/eye-trauma/",
+      "https://www.mitraeyehospital.com/lasik-surgery-in-ludhiana/",
+      "https://www.mitraeyehospital.com/blade-free-cataract-surgery-in-ludhiana/",
+      "https://www.mitraeyehospital.com/gallery/",
+      "https://www.mitraeyehospital.com/videos/",
+      "https://www.mitraeyehospital.com/contact-us/",
+      "https://www.mitraeyehospital.com/book-an-appointment/",
+      "https://www.mitraeyehospital.com/faqs/",
+      "https://www.mitraeyehospital.com/blog/",
+      "https://www.mitraeyehospital.com/medical-tourism/",
+      "https://www.mitraeyehospital.com/insurance/",
+      "https://www.mitraeyehospital.com/tie-up-with-lpu/"
+    ],
+    "external": [
+      "https://goo.gl/maps/Fc3HyQG5E4SDMP3R7",
+      "https://www.facebook.com/mitraeyecare/",
+      "https://www.instagram.com/mitraeyehospitals/",
+      "https://www.youtube.com/channel/UCiFbE7cWZ9fco17CIYcDU-Q/videos",
+      "https://wa.me/919501116997?text=Hello%20Mitra%20Eye%20Hospital,%20I%20would%20like%20to%20inquire%20about%20an%20appointment.",
+      "https://flymediatech.com/",
+      "https://api.whatsapp.com/send?phone=919501116997&text=Hello%20Mitra%20Eye%20Hospital,%20I%20would%20like%20to%20enquire%20about%20eye%20treatment."
+    ],
+    "tel": [
+      "tel:95011-16997",
+      "tel:9501116997",
+      "tel:98888-18840"
+    ],
+    "mailto": [
+      "mailto:mitraeyehospital@gmail.com"
+    ]
+  }
+}

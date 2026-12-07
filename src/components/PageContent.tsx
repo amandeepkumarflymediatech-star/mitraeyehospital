@@ -1,0 +1,259 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+
+interface PageContentProps {
+  html: string;
+  jsonLd?: Array<Record<string, unknown>>;
+}
+
+declare global {
+  interface Window {
+    jQuery?: any;
+    $?: any;
+    turnstile?: {
+      render: (container: HTMLElement) => void;
+      reset: (container?: HTMLElement) => void;
+    };
+  }
+}
+
+export function PageContent({ html, jsonLd }: PageContentProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+
+    // Close mobile menu and open dropdowns after client-side navigation
+    document.body.classList.remove('mobile-menu-visible');
+    document.querySelectorAll('li.dropdown.open-dropdown').forEach((el) => {
+      el.classList.remove('open-dropdown');
+    });
+
+    // Enforce minimum date = today on date pickers
+    const today = new Date().toISOString().split('T')[0];
+    root.querySelectorAll<HTMLInputElement>('input[type="date"]').forEach((input) => {
+      const min = input.getAttribute('min');
+      if (!min || min < today) {
+        input.setAttribute('min', today);
+      }
+    });
+
+    // Lazy YouTube click handler
+    const onLazyClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const box = target?.closest('.lazy-yt-wrapper') as HTMLElement | null;
+      if (!box) return;
+      const embedUrl = box.getAttribute('data-embed');
+      if (!embedUrl) return;
+      const title = box.getAttribute('data-title') || 'Video';
+      const ifr = document.createElement('iframe');
+      ifr.setAttribute('src', embedUrl);
+      ifr.setAttribute('title', title);
+      ifr.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;');
+      ifr.setAttribute(
+        'allow',
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+      );
+      ifr.setAttribute('allowfullscreen', 'true');
+      box.parentNode?.replaceChild(ifr, box);
+    };
+    root.addEventListener('click', onLazyClick);
+
+    // Re-initialize interactive widgets if jQuery is already loaded (e.g. client-side Link navigation)
+    const initWidgets = () => {
+      const $ = window.jQuery;
+      if (!$) return;
+
+      const $root = $(root);
+
+      // Owl Carousels (only if not yet initialized)
+      const carouselConfigs: Array<[string, Record<string, unknown>]> = [
+        [
+          '.banner-carousel',
+          {
+            loop: true,
+            margin: 0,
+            nav: true,
+            animateOut: 'fadeOut',
+            animateIn: 'fadeIn',
+            smartSpeed: 1000,
+            autoplay: 6000,
+            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            responsive: { 0: { items: 1 }, 600: { items: 1 }, 800: { items: 1 }, 1024: { items: 1 } },
+          },
+        ],
+        [
+          '.single-item-carousel',
+          {
+            loop: true,
+            margin: 30,
+            nav: true,
+            smartSpeed: 500,
+            autoplay: 1000,
+            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 1 }, 800: { items: 1 }, 1200: { items: 1 } },
+          },
+        ],
+        [
+          '.two-item-carousel',
+          {
+            loop: true,
+            margin: 30,
+            nav: true,
+            smartSpeed: 500,
+            autoplay: 1000,
+            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 1 }, 800: { items: 2 }, 1200: { items: 2 } },
+          },
+        ],
+        [
+          '.three-item-carousel',
+          {
+            loop: true,
+            margin: 30,
+            nav: true,
+            smartSpeed: 500,
+            autoplay: 1000,
+            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 2 }, 800: { items: 2 }, 1200: { items: 3 } },
+          },
+        ],
+        [
+          '.four-item-carousel',
+          {
+            loop: true,
+            margin: 30,
+            nav: true,
+            smartSpeed: 500,
+            autoplay: 1000,
+            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 2 }, 800: { items: 3 }, 1200: { items: 4 } },
+          },
+        ],
+      ];
+
+      if ($.fn.owlCarousel) {
+        for (const [selector, cfg] of carouselConfigs) {
+          $root.find(selector).each(function (this: HTMLElement) {
+            if (!$(this).hasClass('owl-loaded')) {
+              $(this).owlCarousel(cfg);
+            }
+          });
+        }
+      }
+
+      // Tabs box
+      $root.find('.tabs-box').each(function (this: HTMLElement) {
+        const $box = $(this);
+        if ($box.data('tabs-bound')) return;
+        $box.data('tabs-bound', true);
+        $box.find('.tab-buttons .tab-btn').on('click', function (this: HTMLElement, ev: Event) {
+          ev.preventDefault();
+          const target = $($(this).attr('data-tab'));
+          if (!target.length || target.is(':visible')) return;
+          $box.find('.tab-buttons .tab-btn').removeClass('active-btn');
+          $(this).addClass('active-btn');
+          $box.find('.tabs-content .tab').fadeOut(0).removeClass('active-tab');
+          target.fadeIn(100).addClass('active-tab');
+        });
+      });
+
+      // Accordion box
+      $root.find('.accordion-box').each(function (this: HTMLElement) {
+        const $box = $(this);
+        if ($box.data('acc-bound')) return;
+        $box.data('acc-bound', true);
+        $box.on('click', '.acc-btn', function (this: HTMLElement) {
+          const target = $(this).parents('.accordion');
+          if (!$(this).hasClass('active')) {
+            $box.find('.accordion .acc-btn').removeClass('active');
+          }
+          if ($(this).next('.acc-content').is(':visible')) return;
+          $(this).addClass('active');
+          $box.children('.accordion').removeClass('active-block');
+          $box.find('.accordion').children('.acc-content').slideUp(300);
+          target.addClass('active-block');
+          $(this).next('.acc-content').slideDown(300);
+        });
+      });
+
+      // Fancybox
+      if ($.fn.fancybox) {
+        const $lb = $root.find('.lightbox-image').not('[data-fancybox-bound]');
+        if ($lb.length) {
+          $lb.attr('data-fancybox-bound', '1').fancybox({
+            openEffect: 'fade',
+            closeEffect: 'fade',
+            helpers: { media: {} },
+          });
+        }
+      }
+
+      // Sanitize cloned owl headings for single H1 SEO
+      root.querySelectorAll('.owl-item.cloned h1').forEach((el) => {
+        const div = document.createElement('div');
+        div.className = el.className;
+        div.innerHTML = el.innerHTML;
+        const style = el.getAttribute('style');
+        if (style) div.setAttribute('style', style);
+        el.parentNode?.replaceChild(div, el);
+      });
+    };
+
+    const timer = window.setTimeout(initWidgets, 60);
+
+    // Render Turnstile widgets once API is loaded (supports client navigation & custom NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+    const configuredSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+    const renderTurnstileWidgets = () => {
+      const ts = window.turnstile;
+      if (!ts) return false;
+      root.querySelectorAll<HTMLElement>('.cf-turnstile').forEach((el) => {
+        if (configuredSiteKey) {
+          el.setAttribute('data-sitekey', configuredSiteKey);
+        }
+        if (!el.hasChildNodes()) {
+          try {
+            ts.render(el);
+          } catch {
+            // ignore if already rendered by auto-init
+          }
+        }
+      });
+      return true;
+    };
+
+    let tsPoll: number | undefined;
+    if (!renderTurnstileWidgets()) {
+      let attempts = 0;
+      tsPoll = window.setInterval(() => {
+        attempts++;
+        if (renderTurnstileWidgets() || attempts > 30) {
+          if (tsPoll) window.clearInterval(tsPoll);
+        }
+      }, 250);
+    }
+
+    return () => {
+      window.clearTimeout(timer);
+      if (tsPoll) window.clearInterval(tsPoll);
+      root.removeEventListener('click', onLazyClick);
+    };
+  }, [html, pathname]);
+
+  return (
+    <>
+      {jsonLd?.map((schema, idx) => (
+        <script
+          key={idx}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />
+    </>
+  );
+}
