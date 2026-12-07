@@ -16,6 +16,24 @@ declare global {
       render: (container: HTMLElement) => void;
       reset: (container?: HTMLElement) => void;
     };
+    playInSpotlight?: (videoId: string, title: string) => void;
+    filterGallery?: (category: string, btn: HTMLElement) => void;
+  }
+}
+
+function buildSafeYouTubeEmbedUrl(rawUrl: string): string {
+  const cleaned = rawUrl.replace(/&amp;/g, '&').trim();
+  try {
+    const u = new URL(cleaned, window.location.origin);
+    if (/youtube\.com$|youtube-nocookie\.com$/i.test(u.hostname)) {
+      if (u.searchParams.get('enablejsapi') === '1' && !u.searchParams.get('origin')) {
+        u.searchParams.set('origin', window.location.origin);
+      }
+      return u.toString();
+    }
+    return cleaned;
+  } catch {
+    return cleaned;
   }
 }
 
@@ -42,6 +60,53 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
       }
     });
 
+    // Configure any static YouTube iframes (e.g. #spotlightIframe on /videos/) for Error 153 compliance
+    root.querySelectorAll<HTMLIFrameElement>('iframe[src*="youtube.com"], iframe[src*="youtube-nocookie.com"]').forEach((ifr) => {
+      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      ifr.setAttribute(
+        'allow',
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+      );
+      ifr.setAttribute('allowfullscreen', 'true');
+      const currentSrc = ifr.getAttribute('src');
+      if (currentSrc) {
+        const safeSrc = buildSafeYouTubeEmbedUrl(currentSrc);
+        if (safeSrc !== currentSrc) {
+          ifr.setAttribute('src', safeSrc);
+        }
+      }
+    });
+
+    // Global handlers for /videos/ page inline onclick attributes
+    window.playInSpotlight = (videoId: string, title: string) => {
+      const iframe = document.getElementById('spotlightIframe') as HTMLIFrameElement | null;
+      const titleEl = document.getElementById('spotlightTitle');
+      if (iframe) {
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        iframe.setAttribute(
+          'allow',
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+        );
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.src = buildSafeYouTubeEmbedUrl(
+          `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&autoplay=1&enablejsapi=1`
+        );
+      }
+      if (titleEl) {
+        titleEl.innerText = title;
+      }
+      window.scrollTo({ top: 380, behavior: 'smooth' });
+    };
+
+    window.filterGallery = (category: string, btn: HTMLElement) => {
+      document.querySelectorAll('.btn-filter').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll<HTMLElement>('.video-card-col').forEach((col) => {
+        const cardCat = col.getAttribute('data-category');
+        col.style.display = category === 'all' || cardCat === category ? '' : 'none';
+      });
+    };
+
     // Lazy YouTube click handler
     const onLazyClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
@@ -51,8 +116,9 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
       if (!embedUrl) return;
       const title = box.getAttribute('data-title') || 'Video';
       const ifr = document.createElement('iframe');
-      ifr.setAttribute('src', embedUrl);
+      ifr.setAttribute('src', buildSafeYouTubeEmbedUrl(embedUrl));
       ifr.setAttribute('title', title);
+      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       ifr.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;');
       ifr.setAttribute(
         'allow',
