@@ -376,7 +376,7 @@ export function renderClinicalFaqsAccordionHtml(faqs: FaqItem[]): string {
   return `<div class="accordion" id="clinicalAccordion">\n${cards}\n</div>`;
 }
 
-function buildFaqJsonLd(faqs: FaqItem[]): Record<string, unknown> {
+export function buildFaqJsonLd(faqs: FaqItem[]): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -391,16 +391,20 @@ function buildFaqJsonLd(faqs: FaqItem[]): Record<string, unknown> {
   };
 }
 
-export async function applyDynamicFaqsToPage(page: PageData): Promise<PageData> {
-  if (page.routePath !== '/' && page.routePath !== '/faqs/') {
-    return page;
-  }
+export async function getDynamicFaqJsonLd(): Promise<Record<string, unknown> | null> {
+  const { items } = await listFaqs({ onlyActive: true });
+  if (!items.length) return null;
+  return buildFaqJsonLd(items);
+}
 
+export async function applyDynamicFaqsToPage(page: PageData): Promise<PageData> {
   const isHome = page.routePath === '/';
+  const isFaqsPage = page.routePath === '/faqs/';
+
   const { items } = await listFaqs({
     onlyActive: true,
     showOnHome: isHome ? true : undefined,
-    showOnFaqsPage: !isHome ? true : undefined,
+    showOnFaqsPage: isFaqsPage ? true : undefined,
   });
 
   if (!items.length) return page;
@@ -412,7 +416,7 @@ export async function applyDynamicFaqsToPage(page: PageData): Promise<PageData> 
     if (re.test(nextHtml)) {
       nextHtml = nextHtml.replace(re, newFaqSection);
     }
-  } else {
+  } else if (isFaqsPage) {
     const marker = '<div class="accordion" id="clinicalAccordion">';
     const startIdx = nextHtml.indexOf(marker);
     if (startIdx !== -1) {
@@ -441,7 +445,9 @@ export async function applyDynamicFaqsToPage(page: PageData): Promise<PageData> 
     content: {
       ...page.content,
       mainHtml: nextHtml,
-      faqs: items.map((f) => ({ question: f.question, answer: stripTags(f.answerHtml) })),
+      ...(isHome || isFaqsPage
+        ? { faqs: items.map((f) => ({ question: f.question, answer: stripTags(f.answerHtml) })) }
+        : {}),
     },
     seo: {
       ...page.seo,

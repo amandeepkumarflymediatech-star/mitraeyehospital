@@ -4,6 +4,8 @@ import { PageContent } from '@/components/PageContent';
 import { getServiceSlugs, resolvePageData } from '@/lib/content';
 import { buildPageMetadata } from '@/lib/seo';
 
+export const dynamic = 'force-dynamic';
+
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
 }

@@ -67,7 +67,7 @@ export function buildBlogMainHtml(input: NewBlogTemplateInput): string {
               <span><i class="far fa-user me-1" style="color: #00A3C4;"></i> By <strong>${author}</strong></span>
             </div>
             ${imageBlock}
-            <div class="blog-article-body" style="font-size: 1.04rem; line-height: 1.85; color: #334155;">
+            <div class="blog-rich-body" style="font-size: 1.08rem; color: #1a202c; line-height: 1.9;">
               ${input.bodyHtml}
             </div>
           </div>

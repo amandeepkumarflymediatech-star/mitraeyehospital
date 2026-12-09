@@ -46,7 +46,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      url: `/assets/images/uploads/blogs/${filename}`,
+      url: `/api/uploads/${filename}`,
+      publicPath: `/assets/images/uploads/blogs/${filename}`,
     });
   } catch (err) {
     console.error('[admin/upload] Error:', err);

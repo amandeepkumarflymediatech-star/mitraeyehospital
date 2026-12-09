@@ -155,6 +155,7 @@ async function handleSaveOrUpdate(req: NextRequest) {
   try {
     const body = (await req.json()) as {
       mode?: 'new-blog' | 'new-seo-page' | 'edit-page';
+      useBlogTemplate?: boolean;
       routePath?: string;
       category?: string;
       title?: string;
@@ -197,7 +198,7 @@ async function handleSaveOrUpdate(req: NextRequest) {
     const canonicalUrl = (body.canonicalUrl || `https://www.mitraeyehospital.com${routePath}`).trim();
 
     let mainHtml = (body.mainHtml || '').trim();
-    if (body.mode === 'new-blog') {
+    if (body.mode === 'new-blog' || (body.useBlogTemplate && body.bodyHtml?.trim())) {
       mainHtml = buildBlogMainHtml({
         title: body.h1?.trim() || title,
         routePath,

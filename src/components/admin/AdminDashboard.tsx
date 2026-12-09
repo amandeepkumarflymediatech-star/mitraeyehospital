@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { PageData } from '@/types/site';
 import type { EditableSiteSettings } from '@/lib/db';
+import { extractEditableBlogFields } from '@/lib/blog-parser';
 
 const BlogCkEditor = dynamic(() => import('@/components/admin/BlogCkEditor'), {
   ssr: false,
@@ -251,9 +252,11 @@ export function AdminDashboard({
   // Editor & Reader state (tabbed so no vertical scrolling)
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorMode, setEditorMode] = useState<'new-blog' | 'new-seo-page' | 'edit-page'>('new-blog');
+  const [useBlogTemplate, setUseBlogTemplate] = useState(true);
   const [editorTab, setEditorTab] = useState<'content' | 'seo' | 'schema'>('content');
   const [editorPreview, setEditorPreview] = useState(false);
   const [editorError, setEditorError] = useState('');
+  const [editorNotice, setEditorNotice] = useState('');
   const [slugLocked, setSlugLocked] = useState(false);
   const [savingPage, setSavingPage] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
@@ -572,9 +575,11 @@ export function AdminDashboard({
 
   const openNewBlogEditor = () => {
     setEditorMode('new-blog');
+    setUseBlogTemplate(true);
     setEditorTab('content');
     setEditorPreview(false);
     setEditorError('');
+    setEditorNotice('');
     setSlugLocked(false);
     setFormState({
       routePath: '',
@@ -603,9 +608,11 @@ export function AdminDashboard({
 
   const openNewSeoPageEditor = () => {
     setEditorMode('new-seo-page');
+    setUseBlogTemplate(false);
     setEditorTab('content');
     setEditorPreview(false);
     setEditorError('');
+    setEditorNotice('');
     setSlugLocked(false);
     setFormState({
       routePath: '',
@@ -647,7 +654,10 @@ export function AdminDashboard({
     }
   };
 
-  const openEditPage = async (routePath: string) => {
+  const openEditPage = async (
+    routePath: string,
+    initialTab: 'content' | 'seo' | 'schema' = 'content'
+  ) => {
     const res = await fetch(`/api/admin/pages?routePath=${encodeURIComponent(routePath)}`);
     const data = await res.json();
     if (!res.ok || !data.success) {
@@ -655,10 +665,15 @@ export function AdminDashboard({
       return;
     }
     const p: PageData = data.page;
+    const extracted = extractEditableBlogFields(p);
+    const isBlogStructured = p.category === 'blog' && extracted.isStructuredBlog;
+
     setEditorMode('edit-page');
-    setEditorTab('seo');
+    setUseBlogTemplate(isBlogStructured);
+    setEditorTab(initialTab);
     setEditorPreview(false);
     setEditorError('');
+    setEditorNotice('');
     setSlugLocked(true);
     setFormState({
       routePath: p.routePath,
@@ -670,39 +685,42 @@ export function AdminDashboard({
       canonicalUrl: p.seo.canonical || `https://www.mitraeyehospital.com${p.routePath}`,
       ogTitle: p.seo.openGraph?.['og:title'] || '',
       ogDescription: p.seo.openGraph?.['og:description'] || '',
-      ogImage: p.seo.openGraph?.['og:image'] || '',
+      ogImage: p.seo.openGraph?.['og:image'] || extracted.featuredImage || '',
       twitterTitle: p.seo.twitter?.['twitter:title'] || '',
       twitterDescription: p.seo.twitter?.['twitter:description'] || '',
       jsonLdRaw: p.seo.jsonLd?.length ? JSON.stringify(p.seo.jsonLd, null, 2) : '',
-      categoryLabel: 'Eye Care',
-      author: 'Dr. Harinder Mitra',
-      publishedDate: '',
-      featuredImage: p.media?.images?.[0]?.localPath || '',
-      bodyHtml: '',
+      categoryLabel: extracted.categoryLabel,
+      author: extracted.author,
+      publishedDate: extracted.publishedDate,
+      featuredImage: extracted.featuredImage,
+      bodyHtml: extracted.bodyHtml || '',
       mainHtml: p.content.mainHtml || '',
     });
     setEditorOpen(true);
   };
 
-  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>, targetField: 'featured' | 'og' = 'featured') => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setUploadingImg(true);
+    setEditorError('');
+    setEditorNotice('');
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const res = await fetch('/api/admin/upload/', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        showToast('err', data.message || 'Image upload failed');
+        setEditorError(data.message || 'Image upload failed');
         return;
       }
       setFormState((prev) => ({
         ...prev,
-        featuredImage: data.url,
-        ogImage: prev.ogImage || data.url,
+        featuredImage: targetField === 'featured' ? data.url : prev.featuredImage,
+        ogImage: targetField === 'og' ? data.url : prev.ogImage || data.url,
       }));
-      showToast('ok', `Uploaded image: ${data.url}`);
+      setEditorNotice(`Uploaded local image: ${data.url}`);
     } finally {
       setUploadingImg(false);
     }
@@ -711,6 +729,7 @@ export function AdminDashboard({
   const handleSavePage = async (e: React.FormEvent) => {
     e.preventDefault();
     setEditorError('');
+    setEditorNotice('');
 
     if (!formState.title.trim()) {
       setEditorTab('content');
@@ -722,12 +741,12 @@ export function AdminDashboard({
       setEditorError('URL Slug / Route Path is required (e.g. /my-new-page/).');
       return;
     }
-    if (editorMode === 'edit-page' && !formState.mainHtml.trim()) {
+    if (editorMode === 'edit-page' && !useBlogTemplate && !formState.mainHtml.trim()) {
       setEditorTab('content');
       setEditorError('Page Main HTML cannot be empty.');
       return;
     }
-    if (editorMode !== 'edit-page' && !formState.bodyHtml.trim()) {
+    if ((editorMode !== 'edit-page' || useBlogTemplate) && !formState.bodyHtml.trim()) {
       setEditorTab('content');
       setEditorError('Article / Page body content is required.');
       return;
@@ -738,7 +757,11 @@ export function AdminDashboard({
       const res = await fetch('/api/admin/pages', {
         method: editorMode === 'edit-page' ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: editorMode, ...formState }),
+        body: JSON.stringify({
+          mode: editorMode,
+          useBlogTemplate: editorMode === 'edit-page' ? useBlogTemplate : editorMode === 'new-blog',
+          ...formState,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -1502,7 +1525,7 @@ export function AdminDashboard({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => openEditPage(item.routePath)}
+                                onClick={() => openEditPage(item.routePath, 'seo')}
                                 className="adm-btn adm-btn-secondary adm-btn-sm"
                                 style={{ marginLeft: 5 }}
                               >
@@ -1542,7 +1565,7 @@ export function AdminDashboard({
                           <button type="button" onClick={() => openReadPage(item.routePath)} className="adm-btn adm-btn-secondary adm-btn-sm">
                             View
                           </button>
-                          <button type="button" onClick={() => openEditPage(item.routePath)} className="adm-btn adm-btn-secondary adm-btn-sm">
+                          <button type="button" onClick={() => openEditPage(item.routePath, 'seo')} className="adm-btn adm-btn-secondary adm-btn-sm">
                             Edit SEO
                           </button>
                           {item.routePath !== '/' && item.routePath !== '/blog/' && (
@@ -2322,6 +2345,7 @@ export function AdminDashboard({
             <form onSubmit={handleSavePage} noValidate>
               <div className="adm-modal-body">
                 {editorError && <div className="adm-toast err">{editorError}</div>}
+                {editorNotice && <div className="adm-toast ok">{editorNotice}</div>}
                 <div className="adm-subtabs">
                   <button
                     type="button"
@@ -2414,19 +2438,22 @@ export function AdminDashboard({
                       </div>
                     </div>
 
-                    {editorMode !== 'edit-page' ? (
+                    {editorMode !== 'edit-page' || useBlogTemplate ? (
                       <>
                         <div className="adm-form-grid" style={{ marginBottom: 12 }}>
                           <div>
-                            <label className="adm-label">Topic Badge &amp; Author</label>
+                            <label className="adm-label">Topic Badge</label>
+                            <input
+                              type="text"
+                              className="adm-input"
+                              value={formState.categoryLabel}
+                              onChange={(e) => setFormState((prev) => ({ ...prev, categoryLabel: e.target.value }))}
+                              placeholder="Eye Care"
+                            />
+                          </div>
+                          <div>
+                            <label className="adm-label">Author &amp; Published Date</label>
                             <div style={{ display: 'flex', gap: 8 }}>
-                              <input
-                                type="text"
-                                className="adm-input"
-                                value={formState.categoryLabel}
-                                onChange={(e) => setFormState((prev) => ({ ...prev, categoryLabel: e.target.value }))}
-                                placeholder="Eye Care"
-                              />
                               <input
                                 type="text"
                                 className="adm-input"
@@ -2434,41 +2461,86 @@ export function AdminDashboard({
                                 onChange={(e) => setFormState((prev) => ({ ...prev, author: e.target.value }))}
                                 placeholder="Dr. Harinder Mitra"
                               />
-                            </div>
-                          </div>
-                          <div>
-                            <label className="adm-label">Featured Image URL / Upload</label>
-                            <div style={{ display: 'flex', gap: 8 }}>
                               <input
                                 type="text"
                                 className="adm-input"
-                                value={formState.featuredImage}
-                                onChange={(e) =>
-                                  setFormState((prev) => ({
-                                    ...prev,
-                                    featuredImage: e.target.value,
-                                    ogImage: prev.ogImage || e.target.value,
-                                  }))
-                                }
-                                placeholder="/assets/images/uploads/blogs/..."
+                                value={formState.publishedDate}
+                                onChange={(e) => setFormState((prev) => ({ ...prev, publishedDate: e.target.value }))}
+                                placeholder="09 Dec 2026"
                               />
-                              <label className="adm-btn adm-btn-secondary adm-btn-sm">
-                                {uploadingImg ? '...' : 'Upload'}
-                                <input type="file" accept="image/*" onChange={handleUploadImage} style={{ display: 'none' }} />
-                              </label>
                             </div>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                          <label className="adm-label" style={{ margin: 0 }}>Blog Article Content (HTML)</label>
-                          <button
-                            type="button"
-                            className="adm-btn adm-btn-secondary adm-btn-sm"
-                            onClick={() => setEditorPreview((v) => !v)}
-                          >
-                            {editorPreview ? 'Edit HTML' : 'Live Preview'}
-                          </button>
+                        <div style={{ marginBottom: 14 }}>
+                          <label className="adm-label">Featured Image (Local Computer Upload or URL)</label>
+                          <div className="adm-upload-box">
+                            {formState.featuredImage && (
+                              <img
+                                src={
+                                  formState.featuredImage.startsWith('http') || formState.featuredImage.startsWith('/')
+                                    ? formState.featuredImage
+                                    : `/${formState.featuredImage}`
+                                }
+                                alt="Featured preview"
+                                className="adm-img-thumb"
+                              />
+                            )}
+                            <input
+                              type="text"
+                              className="adm-input"
+                              style={{ flex: 1, minWidth: 200 }}
+                              value={formState.featuredImage}
+                              onChange={(e) =>
+                                setFormState((prev) => ({
+                                  ...prev,
+                                  featuredImage: e.target.value,
+                                  ogImage: prev.ogImage || e.target.value,
+                                }))
+                              }
+                              placeholder="/assets/images/uploads/blogs/... or upload local image"
+                            />
+                            <label className="adm-btn adm-btn-primary adm-btn-sm">
+                              {uploadingImg ? 'Uploading...' : '📁 Upload Local Image'}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleUploadImage(e, 'featured')}
+                                style={{ display: 'none' }}
+                              />
+                            </label>
+                            {formState.featuredImage && (
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn-secondary adm-btn-sm"
+                                onClick={() => setFormState((prev) => ({ ...prev, featuredImage: '' }))}
+                              >
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
+                          <label className="adm-label" style={{ margin: 0 }}>Blog Article Content (CKEditor 5)</label>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            {editorMode === 'edit-page' && formState.mainHtml && (
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn-secondary adm-btn-sm"
+                                onClick={() => setUseBlogTemplate(false)}
+                              >
+                                Full Raw HTML
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-secondary adm-btn-sm"
+                              onClick={() => setEditorPreview((v) => !v)}
+                            >
+                              {editorPreview ? 'Back to Editor' : 'Live Preview'}
+                            </button>
+                          </div>
                         </div>
                         {editorPreview ? (
                           <div
@@ -2488,21 +2560,32 @@ export function AdminDashboard({
                               setFormState((prev) => ({ ...prev, bodyHtml: nextHtml }))
                             }
                             placeholder="Write your medical article content here..."
-                            minHeight={240}
+                            minHeight={230}
                           />
                         )}
                       </>
                     ) : (
                       <>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 8 }}>
                           <label className="adm-label" style={{ margin: 0 }}>Page Main HTML</label>
-                          <button
-                            type="button"
-                            className="adm-btn adm-btn-secondary adm-btn-sm"
-                            onClick={() => setEditorPreview((v) => !v)}
-                          >
-                            {editorPreview ? 'Edit HTML' : 'Preview HTML'}
-                          </button>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            {formState.bodyHtml && (
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn-secondary adm-btn-sm"
+                                onClick={() => setUseBlogTemplate(true)}
+                              >
+                                Blog Builder + CKEditor
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-secondary adm-btn-sm"
+                              onClick={() => setEditorPreview((v) => !v)}
+                            >
+                              {editorPreview ? 'Edit HTML' : 'Preview HTML'}
+                            </button>
+                          </div>
                         </div>
                         {editorPreview ? (
                           <div
@@ -2568,23 +2651,56 @@ export function AdminDashboard({
                         />
                       </div>
                       <div>
-                        <label className="adm-label">OG Image URL</label>
+                        <label className="adm-label">OG Description</label>
                         <input
                           type="text"
                           className="adm-input"
-                          value={formState.ogImage}
-                          onChange={(e) => setFormState((prev) => ({ ...prev, ogImage: e.target.value }))}
+                          value={formState.ogDescription}
+                          onChange={(e) => setFormState((prev) => ({ ...prev, ogDescription: e.target.value }))}
                         />
                       </div>
                     </div>
-                    <div style={{ marginBottom: 12 }}>
-                      <label className="adm-label">OG Description</label>
-                      <input
-                        type="text"
-                        className="adm-input"
-                        value={formState.ogDescription}
-                        onChange={(e) => setFormState((prev) => ({ ...prev, ogDescription: e.target.value }))}
-                      />
+                    <div style={{ marginBottom: 14 }}>
+                      <label className="adm-label">OG Image (Local Computer Upload or URL)</label>
+                      <div className="adm-upload-box">
+                        {formState.ogImage && (
+                          <img
+                            src={
+                              formState.ogImage.startsWith('http') || formState.ogImage.startsWith('/')
+                                ? formState.ogImage
+                                : `/${formState.ogImage}`
+                            }
+                            alt="OG preview"
+                            className="adm-img-thumb"
+                          />
+                        )}
+                        <input
+                          type="text"
+                          className="adm-input"
+                          style={{ flex: 1, minWidth: 200 }}
+                          value={formState.ogImage}
+                          onChange={(e) => setFormState((prev) => ({ ...prev, ogImage: e.target.value }))}
+                          placeholder="/api/uploads/... or https://... or upload from computer"
+                        />
+                        <label className="adm-btn adm-btn-primary adm-btn-sm">
+                          {uploadingImg ? 'Uploading...' : 'Upload Local Image'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleUploadImage(e, 'og')}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                        {formState.ogImage && (
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn-secondary adm-btn-sm"
+                            onClick={() => setFormState((prev) => ({ ...prev, ogImage: '' }))}
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <div className="adm-form-grid">
                       <div>

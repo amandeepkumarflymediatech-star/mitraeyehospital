@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { FloatingWidgets } from '@/components/FloatingWidgets';
 import { LegacyScripts } from '@/components/LegacyScripts';
 import { GlobalScriptsHead } from '@/components/GlobalScriptsHead';
 import { GlobalScriptsFooter } from '@/components/GlobalScriptsFooter';
-import { getSiteConfig } from '@/lib/content';
+import { getSiteConfig, resolvePageData } from '@/lib/content';
 import { getEditableSiteSettings, getGlobalScripts } from '@/lib/db';
+import { getDynamicFaqJsonLd } from '@/lib/faqs-db';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -38,10 +40,22 @@ export default async function SiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [globalScripts, siteSettings] = await Promise.all([
+  const reqHeaders = await headers();
+  const pathname = reqHeaders.get('x-pathname') || '/';
+
+  const [globalScripts, siteSettings, resolvedPage] = await Promise.all([
     getGlobalScripts(),
     getEditableSiteSettings(),
+    resolvePageData(pathname).catch(() => null),
   ]);
+
+  let headSchemas: Array<Record<string, unknown>> = [];
+  if (resolvedPage?.seo?.jsonLd?.length) {
+    headSchemas = resolvedPage.seo.jsonLd;
+  } else {
+    const fallbackFaqSchema = await getDynamicFaqJsonLd().catch(() => null);
+    if (fallbackFaqSchema) headSchemas = [fallbackFaqSchema];
+  }
 
   return (
     <html lang="en">
@@ -61,6 +75,15 @@ export default async function SiteLayout({
         <link href="/assets/css/animate.css?v=1.1" rel="stylesheet" />
         <link href="/assets/css/elpath.css?v=1.1" rel="stylesheet" />
         <link href="/assets/css/jquery-ui.css?v=1.1" rel="stylesheet" />
+        {headSchemas.map((schema, idx) => (
+          <script
+            key={`jsonld-${idx}`}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
+            }}
+          />
+        ))}
         <GlobalScriptsHead rawHtml={globalScripts.headerScripts} />
       </head>
       <body>

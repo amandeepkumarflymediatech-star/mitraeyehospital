@@ -88,7 +88,8 @@ function normalizeEmbedHtml(rawHtml: string): string {
   return out;
 }
 
-export function PageContent({ html, jsonLd }: PageContentProps) {
+// JSON-LD schemas are rendered inside <head> by src/app/(site)/layout.tsx.
+export function PageContent({ html }: PageContentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const safeHtml = useMemo(() => normalizeEmbedHtml(html), [html]);
@@ -342,16 +343,5 @@ export function PageContent({ html, jsonLd }: PageContentProps) {
     };
   }, [safeHtml, pathname]);
 
-  return (
-    <>
-      {jsonLd?.map((schema, idx) => (
-        <script
-          key={idx}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
-      <div ref={containerRef} dangerouslySetInnerHTML={{ __html: safeHtml }} />
-    </>
-  );
+  return <div ref={containerRef} dangerouslySetInnerHTML={{ __html: safeHtml }} />;
 }

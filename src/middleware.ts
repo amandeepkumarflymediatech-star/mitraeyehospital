@@ -16,9 +16,17 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(new URL('/api/robots/', req.url));
   }
 
-  return NextResponse.next();
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-pathname', pathname);
+  return NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
 }
 
 export const config = {
-  matcher: ['/robots.txt', '/robots.txt/', '/llms.txt', '/llms.txt/', '/llms.text', '/llms.text/'],
+  matcher: [
+    '/((?!_next/|api/|admin(?:/|$)|assets/|.*\\.(?:css|js|map|png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|eot|pdf|xml|json)$).*)',
+  ],
 };

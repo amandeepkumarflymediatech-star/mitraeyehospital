@@ -137,6 +137,8 @@ export async function resolvePageData(routePath: string): Promise<PageData | nul
   const basePage = fromDb || getPageDataByRoute(normalized) || getPageDataByRoute(decoded);
   if (!basePage) return null;
 
+  let resolvedPage = basePage;
+
   // If rendering /blog/, dynamically prepend any new blogs added in MySQL/Admin that aren't in the static archive
   if (normalized === '/blog/') {
     const dbPages = await listDbPagesMeta();
@@ -156,7 +158,7 @@ export async function resolvePageData(routePath: string): Promise<PageData | nul
         categoryLabel: 'New Article',
       }));
     if (newBlogs.length > 0) {
-      return {
+      resolvedPage = {
         ...basePage,
         content: {
           ...basePage.content,
@@ -166,5 +168,5 @@ export async function resolvePageData(routePath: string): Promise<PageData | nul
     }
   }
 
-  return applyDynamicFaqsToPage(basePage);
+  return applyDynamicFaqsToPage(resolvedPage);
 }
