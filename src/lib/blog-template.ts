@@ -235,3 +235,127 @@ export function injectBlogCardsIntoArchiveHtml(archiveHtml: string, items: BlogC
   const insertPos = idx + marker.length;
   return archiveHtml.slice(0, insertPos) + '\n' + cardsHtml + archiveHtml.slice(insertPos);
 }
+
+function findMatchingClosingDiv(html: string, openDivIdx: number): number {
+  let depth = 0;
+  let i = openDivIdx;
+  while (i < html.length) {
+    const nextOpen = html.indexOf('<div', i);
+    const nextClose = html.indexOf('</div>', i);
+    if (nextClose === -1) return -1;
+    if (nextOpen !== -1 && nextOpen < nextClose) {
+      const chAfter = html[nextOpen + 4];
+      if (!chAfter || /[\s>/]/.test(chAfter)) {
+        depth++;
+      }
+      i = nextOpen + 4;
+    } else {
+      depth--;
+      if (depth === 0) {
+        return nextClose + 6;
+      }
+      i = nextClose + 6;
+    }
+  }
+  return -1;
+}
+
+function buildBlogPageHref(pageNum: number): string {
+  return pageNum <= 1 ? '/blog/' : `/blog/?page=${pageNum}`;
+}
+
+export function paginateBlogArchiveHtml(
+  archiveHtml: string,
+  requestedPage = 1,
+  pageSize = 12
+): string {
+  const rowMarkerIdx = archiveHtml.indexOf('row g-4');
+  if (rowMarkerIdx === -1) return archiveHtml;
+  const gridStart = archiveHtml.lastIndexOf('<div', rowMarkerIdx);
+  if (gridStart === -1) return archiveHtml;
+  const openTagEnd = archiveHtml.indexOf('>', gridStart);
+  if (openTagEnd === -1) return archiveHtml;
+  const gridEnd = findMatchingClosingDiv(archiveHtml, gridStart);
+  if (gridEnd === -1 || gridEnd <= openTagEnd) return archiveHtml;
+
+  const gridInner = archiveHtml.slice(openTagEnd + 1, gridEnd - 6);
+  const cards: string[] = [];
+  let pos = 0;
+  while (pos < gridInner.length) {
+    const cardOpen = gridInner.indexOf('<div', pos);
+    if (cardOpen === -1) break;
+    const cardEnd = findMatchingClosingDiv(gridInner, cardOpen);
+    if (cardEnd === -1) break;
+    cards.push(gridInner.slice(cardOpen, cardEnd));
+    pos = cardEnd;
+  }
+
+  if (cards.length === 0) return archiveHtml;
+
+  const totalItems = cards.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const currentPage = Math.min(totalPages, Math.max(1, Number.isFinite(requestedPage) ? requestedPage : 1));
+  const startIdx = (currentPage - 1) * pageSize;
+  const visibleCards = cards.slice(startIdx, startIdx + pageSize);
+
+  const showStart = startIdx + 1;
+  const showEnd = Math.min(totalItems, startIdx + visibleCards.length);
+
+  // Build compact page button list with ellipsis
+  const pageTokens: Array<number | 'ellipsis'> = [];
+  const pushUnique = (n: number) => {
+    if (!pageTokens.includes(n)) pageTokens.push(n);
+  };
+  pushUnique(1);
+  if (currentPage - 2 > 2) pageTokens.push('ellipsis');
+  for (let p = Math.max(2, currentPage - 1); p <= Math.min(totalPages - 1, currentPage + 1); p++) {
+    pushUnique(p);
+  }
+  if (currentPage + 2 < totalPages - 1) pageTokens.push('ellipsis');
+  if (totalPages > 1) pushUnique(totalPages);
+
+  const btnBaseStyle =
+    'display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 13px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; text-decoration: none; transition: all 0.2s ease;';
+
+  const pageLinksHtml = pageTokens
+    .map((tok) => {
+      if (tok === 'ellipsis') {
+        return `<span style="display:inline-flex;align-items:center;padding:0 6px;color:#64748B;font-weight:700;">&hellip;</span>`;
+      }
+      const isActive = tok === currentPage;
+      const style = isActive
+        ? `${btnBaseStyle} background: #003B73; color: #ffffff; border: 1px solid #003B73; box-shadow: 0 4px 12px rgba(0, 59, 115, 0.2);`
+        : `${btnBaseStyle} background: #ffffff; color: #003B73; border: 1px solid #CBD5E1;`;
+      return `<a href="${buildBlogPageHref(tok)}" style="${style}"${isActive ? ' aria-current="page"' : ''}>${tok}</a>`;
+    })
+    .join('\n');
+
+  const prevHtml =
+    currentPage > 1
+      ? `<a href="${buildBlogPageHref(currentPage - 1)}" style="${btnBaseStyle} background: #ffffff; color: #003B73; border: 1px solid #CBD5E1;">&larr; Prev</a>`
+      : `<span style="${btnBaseStyle} background: #F1F5F9; color: #94A3B8; border: 1px solid #E2E8F0; cursor: not-allowed;">&larr; Prev</span>`;
+
+  const nextHtml =
+    currentPage < totalPages
+      ? `<a href="${buildBlogPageHref(currentPage + 1)}" style="${btnBaseStyle} background: #ffffff; color: #003B73; border: 1px solid #CBD5E1;">Next &rarr;</a>`
+      : `<span style="${btnBaseStyle} background: #F1F5F9; color: #94A3B8; border: 1px solid #E2E8F0; cursor: not-allowed;">Next &rarr;</span>`;
+
+  const paginationNavHtml =
+    totalPages > 1
+      ? `
+<nav aria-label="Blog pagination" class="mt-4 pt-3 d-flex flex-wrap align-items-center justify-content-between gap-3" style="border-top: 1px solid #E2E8F0;">
+  <div style="font-size: 0.9rem; color: #475569; font-weight: 600;">
+    Showing <span style="color: #003B73;">${showStart}&ndash;${showEnd}</span> of <span style="color: #003B73;">${totalItems}</span> Articles &middot; Page ${currentPage} of ${totalPages}
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    ${prevHtml}
+    ${pageLinksHtml}
+    ${nextHtml}
+  </div>
+</nav>`
+      : '';
+
+  const openTag = archiveHtml.slice(gridStart, openTagEnd + 1);
+  const replacedGrid = `${openTag}\n${visibleCards.join('\n')}\n</div>\n${paginationNavHtml}`;
+  return archiveHtml.slice(0, gridStart) + replacedGrid + archiveHtml.slice(gridEnd);
+}

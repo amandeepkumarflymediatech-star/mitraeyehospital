@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { PageData, PageIndexEntry, PagesIndexFile, SiteConfig } from '@/types/site';
 import { getDeletedRoutes, getPageFromMysql, listDbPagesMeta } from '@/lib/db';
-import { injectBlogCardsIntoArchiveHtml } from '@/lib/blog-template';
+import { injectBlogCardsIntoArchiveHtml, paginateBlogArchiveHtml } from '@/lib/blog-template';
 import { applyDynamicFaqsToPage } from '@/lib/faqs-db';
 
 const ROOT_DIR = process.cwd();
@@ -125,7 +125,10 @@ export function getRootPageData(slug: string): PageData | null {
   return getPageDataByRoute(`/${decoded}/`) || getPageDataByRoute(`/${slug}/`);
 }
 
-export async function resolvePageData(routePath: string): Promise<PageData | null> {
+export async function resolvePageData(
+  routePath: string,
+  options?: { page?: number }
+): Promise<PageData | null> {
   const normalized = normalizeRouteKey(routePath);
   const decoded = normalizeRouteKey(safeDecode(normalized));
   const deleted = new Set(await getDeletedRoutes());
@@ -139,7 +142,7 @@ export async function resolvePageData(routePath: string): Promise<PageData | nul
 
   let resolvedPage = basePage;
 
-  // If rendering /blog/, dynamically prepend any new blogs added in MySQL/Admin that aren't in the static archive
+  // If rendering /blog/, dynamically prepend new MySQL blogs and paginate (12 per page)
   if (normalized === '/blog/') {
     const dbPages = await listDbPagesMeta();
     const indexRoutes = new Set(getAllLivePages().map((p) => normalizeRouteKey(p.routePath)));
@@ -157,15 +160,18 @@ export async function resolvePageData(routePath: string): Promise<PageData | nul
         image: b.ogImage || '/assets/images/background/banner-patient-care.jpg',
         categoryLabel: 'New Article',
       }));
-    if (newBlogs.length > 0) {
-      resolvedPage = {
-        ...basePage,
-        content: {
-          ...basePage.content,
-          mainHtml: injectBlogCardsIntoArchiveHtml(basePage.content.mainHtml, newBlogs),
-        },
-      };
-    }
+    const withNewBlogs =
+      newBlogs.length > 0
+        ? injectBlogCardsIntoArchiveHtml(basePage.content.mainHtml, newBlogs)
+        : basePage.content.mainHtml;
+    const paginatedHtml = paginateBlogArchiveHtml(withNewBlogs, options?.page || 1, 12);
+    resolvedPage = {
+      ...basePage,
+      content: {
+        ...basePage.content,
+        mainHtml: paginatedHtml,
+      },
+    };
   }
 
   return applyDynamicFaqsToPage(resolvedPage);

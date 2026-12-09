@@ -12,6 +12,14 @@ import {
 } from '@/lib/db';
 import { buildBlogMainHtml, buildSeoPageMainHtml } from '@/lib/blog-template';
 
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function normalizeRoutePath(raw: string): string {
   let clean = raw.trim();
   if (!clean) return '/';
@@ -156,6 +164,7 @@ async function handleSaveOrUpdate(req: NextRequest) {
     const body = (await req.json()) as {
       mode?: 'new-blog' | 'new-seo-page' | 'edit-page';
       useBlogTemplate?: boolean;
+      originalRoutePath?: string;
       routePath?: string;
       category?: string;
       title?: string;
@@ -187,7 +196,31 @@ async function handleSaveOrUpdate(req: NextRequest) {
       return NextResponse.json({ success: false, message: 'URL Slug / Route Path is required.' }, { status: 400 });
     }
 
-    const routePath = normalizeRoutePath(rawPath);
+    const inputRoutePath = normalizeRoutePath(rawPath);
+    const inputDecodedPath = normalizeRoutePath(safeDecode(inputRoutePath));
+
+    let routePath = inputRoutePath;
+    let decodedPath = inputDecodedPath;
+    let renamedFromRoute: string | null = null;
+
+    if (body.mode === 'edit-page' && body.originalRoutePath?.trim()) {
+      const origRoutePath = normalizeRoutePath(body.originalRoutePath);
+      const origDecodedPath = normalizeRoutePath(safeDecode(origRoutePath));
+      if (origDecodedPath === inputDecodedPath) {
+        // Keep the original canonical key (e.g., percent-encoded pages-index key) so static override matches 1:1
+        routePath = origRoutePath;
+        decodedPath = origDecodedPath;
+      } else {
+        if (origRoutePath === '/' || origRoutePath === '/blog/') {
+          return NextResponse.json(
+            { success: false, message: 'Core route slug (/ or /blog/) cannot be renamed.' },
+            { status: 400 }
+          );
+        }
+        renamedFromRoute = origRoutePath;
+      }
+    }
+
     if (routePath === '/admin/' || routePath.startsWith('/api/')) {
       return NextResponse.json({ success: false, message: 'Reserved route path.' }, { status: 400 });
     }
@@ -195,7 +228,10 @@ async function handleSaveOrUpdate(req: NextRequest) {
     const category = (body.category || (body.mode === 'new-seo-page' ? 'primary' : 'blog')).trim();
     const featuredImage = (body.featuredImage || body.ogImage || '').trim();
     const ogImage = (body.ogImage || body.featuredImage || '').trim();
-    const canonicalUrl = (body.canonicalUrl || `https://www.mitraeyehospital.com${routePath}`).trim();
+    const canonicalUrl =
+      renamedFromRoute || !body.canonicalUrl?.trim()
+        ? `https://www.mitraeyehospital.com${decodedPath}`
+        : body.canonicalUrl.trim();
 
     let mainHtml = (body.mainHtml || '').trim();
     if (body.mode === 'new-blog' || (body.useBlogTemplate && body.bodyHtml?.trim())) {
@@ -270,7 +306,7 @@ async function handleSaveOrUpdate(req: NextRequest) {
 
     const result = await upsertPageInDb({
       routePath,
-      decodedPath: routePath,
+      decodedPath,
       category,
       title,
       metaDescription: (body.metaDescription || '').trim(),
@@ -304,13 +340,24 @@ async function handleSaveOrUpdate(req: NextRequest) {
       featuredImage,
     });
 
+    if (renamedFromRoute && renamedFromRoute !== routePath) {
+      const isOldStatic = getAllLivePages().some(
+        (p) => p.routePath === renamedFromRoute || p.decodedPath === safeDecode(renamedFromRoute!)
+      );
+      await deletePageInDb(renamedFromRoute, isOldStatic);
+      revalidateRouteAndSite(renamedFromRoute);
+    }
+
     revalidateRouteAndSite(routePath);
 
     return NextResponse.json({
       success: true,
       storage: result.storage,
       routePath,
-      message: `Saved ${routePath} to ${result.storage}.`,
+      decodedPath,
+      message: renamedFromRoute
+        ? `Renamed slug to ${decodedPath} and saved to ${result.storage}.`
+        : `Saved ${decodedPath} to ${result.storage}.`,
     });
   } catch (err) {
     console.error('[admin/pages] Save error:', err);

@@ -93,6 +93,14 @@ interface InquiryItem {
   created_at: string;
 }
 
+function safeDecodeUrl(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function slugifyTitle(title: string): string {
   const slug = title
     .toLowerCase()
@@ -258,6 +266,8 @@ export function AdminDashboard({
   const [editorError, setEditorError] = useState('');
   const [editorNotice, setEditorNotice] = useState('');
   const [slugLocked, setSlugLocked] = useState(false);
+  const [originalRoutePath, setOriginalRoutePath] = useState('');
+  const [editSlugUnlocked, setEditSlugUnlocked] = useState(false);
   const [savingPage, setSavingPage] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
 
@@ -581,6 +591,8 @@ export function AdminDashboard({
     setEditorError('');
     setEditorNotice('');
     setSlugLocked(false);
+    setOriginalRoutePath('');
+    setEditSlugUnlocked(false);
     setFormState({
       routePath: '',
       category: 'blog',
@@ -614,6 +626,8 @@ export function AdminDashboard({
     setEditorError('');
     setEditorNotice('');
     setSlugLocked(false);
+    setOriginalRoutePath('');
+    setEditSlugUnlocked(false);
     setFormState({
       routePath: '',
       category: 'primary',
@@ -667,6 +681,7 @@ export function AdminDashboard({
     const p: PageData = data.page;
     const extracted = extractEditableBlogFields(p);
     const isBlogStructured = p.category === 'blog' && extracted.isStructuredBlog;
+    const readableRoute = safeDecodeUrl(p.decodedPath || p.routePath);
 
     setEditorMode('edit-page');
     setUseBlogTemplate(isBlogStructured);
@@ -675,14 +690,16 @@ export function AdminDashboard({
     setEditorError('');
     setEditorNotice('');
     setSlugLocked(true);
+    setOriginalRoutePath(p.routePath);
+    setEditSlugUnlocked(false);
     setFormState({
-      routePath: p.routePath,
+      routePath: readableRoute,
       category: p.category,
       title: p.seo.title || '',
       h1: p.seo.headings?.h1?.[0] || '',
       metaDescription: p.seo.metaDescription || '',
       metaKeywords: p.seo.metaKeywords || '',
-      canonicalUrl: p.seo.canonical || `https://www.mitraeyehospital.com${p.routePath}`,
+      canonicalUrl: safeDecodeUrl(p.seo.canonical || `https://www.mitraeyehospital.com${readableRoute}`),
       ogTitle: p.seo.openGraph?.['og:title'] || '',
       ogDescription: p.seo.openGraph?.['og:description'] || '',
       ogImage: p.seo.openGraph?.['og:image'] || extracted.featuredImage || '',
@@ -759,6 +776,7 @@ export function AdminDashboard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: editorMode,
+          originalRoutePath: editorMode === 'edit-page' ? originalRoutePath : undefined,
           useBlogTemplate: editorMode === 'edit-page' ? useBlogTemplate : editorMode === 'new-blog',
           ...formState,
         }),
@@ -2335,7 +2353,7 @@ export function AdminDashboard({
                   ? 'Create New Blog Post & SEO'
                   : editorMode === 'new-seo-page'
                   ? 'Create New SEO Page'
-                  : `Edit SEO & Content: ${formState.routePath}`}
+                  : `Edit SEO & Content: ${safeDecodeUrl(formState.routePath)}`}
               </h2>
               <button type="button" onClick={() => setEditorOpen(false)} className="adm-btn adm-btn-secondary adm-btn-sm">
                 Close ✕
@@ -2398,11 +2416,54 @@ export function AdminDashboard({
                       </div>
 
                       <div>
-                        <label className="adm-label">URL Slug / Route Path *</label>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                          <label className="adm-label" style={{ margin: 0 }}>URL Slug / Route Path *</label>
+                          {editorMode === 'edit-page' &&
+                            originalRoutePath !== '/' &&
+                            originalRoutePath !== '/blog/' && (
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                {editSlugUnlocked && formState.title && (
+                                  <button
+                                    type="button"
+                                    className="adm-btn adm-btn-secondary adm-btn-sm"
+                                    style={{ padding: '2px 8px', fontSize: 11.5 }}
+                                    onClick={() => {
+                                      const suggested = slugifyTitle(formState.title);
+                                      if (suggested && suggested !== '/') {
+                                        setFormState((prev) => ({
+                                          ...prev,
+                                          routePath:
+                                            prev.category === 'service' ? `/service${suggested}` : suggested,
+                                        }));
+                                      }
+                                    }}
+                                  >
+                                    Auto English Slug
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="adm-btn adm-btn-secondary adm-btn-sm"
+                                  style={{ padding: '2px 8px', fontSize: 11.5 }}
+                                  onClick={() => {
+                                    if (editSlugUnlocked) {
+                                      setFormState((prev) => ({
+                                        ...prev,
+                                        routePath: safeDecodeUrl(originalRoutePath),
+                                      }));
+                                    }
+                                    setEditSlugUnlocked((prev) => !prev);
+                                  }}
+                                >
+                                  {editSlugUnlocked ? 'Reset Slug' : 'Change Slug'}
+                                </button>
+                              </div>
+                            )}
+                        </div>
                         <input
                           type="text"
                           required
-                          disabled={editorMode === 'edit-page'}
+                          disabled={editorMode === 'edit-page' && !editSlugUnlocked}
                           className="adm-input adm-mono"
                           value={formState.routePath}
                           onChange={(e) => {
@@ -2410,7 +2471,10 @@ export function AdminDashboard({
                             setFormState((prev) => ({ ...prev, routePath: e.target.value }));
                           }}
                           placeholder="/my-eye-care-article/"
-                          style={{ backgroundColor: editorMode === 'edit-page' ? '#F1F5F9' : '#FFFFFF' }}
+                          style={{
+                            backgroundColor:
+                              editorMode === 'edit-page' && !editSlugUnlocked ? '#F1F5F9' : '#FFFFFF',
+                          }}
                         />
                       </div>
 
