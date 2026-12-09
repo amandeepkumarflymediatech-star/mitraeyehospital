@@ -4,22 +4,25 @@ import mysql from 'mysql2/promise';
 
 const ROOT_DIR = process.cwd();
 
-function loadEnvLocal() {
-  const envPath = path.join(ROOT_DIR, '.env.local');
-  if (!fs.existsSync(envPath)) return;
-  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eq = trimmed.indexOf('=');
-    if (eq <= 0) continue;
-    const key = trimmed.slice(0, eq).trim();
-    let val = trimmed.slice(eq + 1).trim();
-    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-      val = val.slice(1, -1);
-    }
-    if (process.env[key] === undefined) {
-      process.env[key] = val;
+function loadEnvFiles() {
+  // Load .env.local first (higher priority), then .env (matching Next.js precedence)
+  for (const filename of ['.env.local', '.env']) {
+    const envPath = path.join(ROOT_DIR, filename);
+    if (!fs.existsSync(envPath)) continue;
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq <= 0) continue;
+      const key = trimmed.slice(0, eq).trim();
+      let val = trimmed.slice(eq + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (process.env[key] === undefined) {
+        process.env[key] = val;
+      }
     }
   }
 }
@@ -53,15 +56,22 @@ async function getConnection() {
     ssl: useSsl ? { rejectUnauthorized: false } : undefined,
   });
 
-  await conn.query(
-    `CREATE DATABASE IF NOT EXISTS \`${database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-  );
+  try {
+    await conn.query(
+      `CREATE DATABASE IF NOT EXISTS \`${database.replace(/`/g, '')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+    );
+  } catch (err) {
+    // Non-root MySQL users may only have privileges on an already-created database
+    if (err?.code !== 'ER_DBACCESS_DENIED_ERROR' && err?.code !== 'ER_ACCESS_DENIED_ERROR') {
+      throw err;
+    }
+  }
   await conn.changeUser({ database });
   return conn;
 }
 
 async function main() {
-  loadEnvLocal();
+  loadEnvFiles();
   const conn = await getConnection();
   console.log('Connected to MySQL. Creating tables if needed...');
 
