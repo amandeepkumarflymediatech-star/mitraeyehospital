@@ -40,7 +40,7 @@ export function SiteFooter({ settings }: { settings: EditableSiteSettings }) {
             <div className="col-lg-4 col-md-6 col-sm-12 footer-column">
               <div className="about-widget footer-widget mr_40">
                 <div className="widget-title">
-                  <h4 style={{ color: '#ffffff' }}>Mitra Eye Hospital</h4>
+                  <h3 style={{ color: '#ffffff' }}>Mitra Eye Hospital</h3>
                 </div>
                 <div className="widget-content">
                   <p>
@@ -72,7 +72,7 @@ export function SiteFooter({ settings }: { settings: EditableSiteSettings }) {
             <div className="col-lg-3 col-md-6 col-sm-12 footer-column">
               <div className="links-widget footer-widget ml_30">
                 <div className="widget-title">
-                  <h4 style={{ color: '#ffffff' }}>Key Treatments</h4>
+                  <h3 style={{ color: '#ffffff' }}>Key Treatments</h3>
                 </div>
                 <div className="widget-content">
                   <ul className="links-list clearfix">
@@ -90,7 +90,7 @@ export function SiteFooter({ settings }: { settings: EditableSiteSettings }) {
             <div className="col-lg-2 col-md-6 col-sm-12 footer-column">
               <div className="links-widget footer-widget">
                 <div className="widget-title">
-                  <h4 style={{ color: '#ffffff' }}>Quick Links</h4>
+                  <h3 style={{ color: '#ffffff' }}>Quick Links</h3>
                 </div>
                 <div className="widget-content">
                   <ul className="links-list clearfix">
@@ -108,7 +108,7 @@ export function SiteFooter({ settings }: { settings: EditableSiteSettings }) {
             <div className="col-lg-3 col-md-6 col-sm-12 footer-column">
               <div className="contact-widget footer-widget ml_30">
                 <div className="widget-title">
-                  <h4 style={{ color: '#ffffff' }}>Hospital Contact</h4>
+                  <h3 style={{ color: '#ffffff' }}>Hospital Contact</h3>
                 </div>
                 <div className="widget-content">
                   <ul className="info clearfix">

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import { headers } from 'next/headers';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -9,6 +10,34 @@ import { GlobalScriptsFooter } from '@/components/GlobalScriptsFooter';
 import { getSiteConfig, resolvePageData } from '@/lib/content';
 import { getEditableSiteSettings, getGlobalScripts } from '@/lib/db';
 import { getDynamicFaqJsonLd } from '@/lib/faqs-db';
+
+const inter = localFont({
+  src: '../../app/fonts/inter-400-800.woff2',
+  weight: '400 800',
+  variable: '--font-inter',
+  display: 'swap',
+  preload: false,
+});
+
+const jost = localFont({
+  src: '../../app/fonts/jost-400-700.woff2',
+  weight: '400 700',
+  variable: '--font-jost',
+  display: 'swap',
+  preload: true,
+});
+
+const poppins = localFont({
+  src: [
+    { path: '../../app/fonts/poppins-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../app/fonts/poppins-500.woff2', weight: '500', style: 'normal' },
+    { path: '../../app/fonts/poppins-600.woff2', weight: '600', style: 'normal' },
+    { path: '../../app/fonts/poppins-700.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-poppins',
+  display: 'swap',
+  preload: false,
+});
 
 export const dynamic = 'force-dynamic';
 
@@ -58,23 +87,28 @@ export default async function SiteLayout({
   }
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${jost.variable} ${poppins.variable}`}>
       <head>
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
-        />
-        <link href="/assets/css/bundle.min.css?v=1.1" rel="stylesheet" />
-        <link href="/assets/css/font-awesome-all.css?v=2.0" rel="stylesheet" />
-        <link href="/assets/css/flaticon.css?v=2.0" rel="stylesheet" />
-        <link href="/assets/css/owl.css?v=1.1" rel="stylesheet" />
-        <link href="/assets/css/jquery.fancybox.min.css?v=1.1" rel="stylesheet" />
-        <link href="/assets/css/animate.css?v=1.1" rel="stylesheet" />
-        <link href="/assets/css/elpath.css?v=1.1" rel="stylesheet" />
-        <link href="/assets/css/jquery-ui.css?v=1.1" rel="stylesheet" />
+        {pathname === '/' && (
+          <link
+            rel="preload"
+            as="image"
+            href="/assets/images/banner/hero-video-thumb.webp"
+            type="image/webp"
+            fetchPriority="high"
+          />
+        )}
+        <link href="/assets/css/bundle.min.css?v=1.2" rel="stylesheet" />
+        <link href="/assets/css/font-awesome-all.css?v=2.1" rel="stylesheet" />
+        <link href="/assets/css/flaticon.css?v=2.1" rel="stylesheet" />
+        <link href="/assets/css/elpath.css?v=1.2" rel="stylesheet" />
+        <noscript>
+          <link href="/assets/css/owl.css?v=1.2" rel="stylesheet" />
+          <link href="/assets/css/jquery.fancybox.min.css?v=1.2" rel="stylesheet" />
+          <link href="/assets/css/animate.css?v=1.2" rel="stylesheet" />
+          <link href="/assets/css/jquery-ui.css?v=1.2" rel="stylesheet" />
+        </noscript>
         {headSchemas.map((schema, idx) => (
           <script
             key={`jsonld-${idx}`}

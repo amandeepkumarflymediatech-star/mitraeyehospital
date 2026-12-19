@@ -59,8 +59,8 @@ export function FloatingWidgets({ settings }: { settings: EditableSiteSettings }
         </div>
       </div>
 
-      <button className="scroll-top scroll-to-target" data-target="html" aria-label="Scroll to top">
-        <i className="fal fa-long-arrow-up" />
+      <button type="button" className="scroll-top scroll-to-target" data-target="html" aria-label="Scroll to top">
+        <i className="fal fa-long-arrow-up" aria-hidden="true" />
       </button>
     </>
   );

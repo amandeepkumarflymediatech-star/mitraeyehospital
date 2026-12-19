@@ -319,7 +319,7 @@ export function renderFaqTwoColGridHtml(faqs: FaqItem[]): string {
 <section class="faq-section-clean">
   <div class="auto-container">
     <div class="text-center mb-5">
-      <span class="text-uppercase fw_bold d-block mb-2" style="color: #00A3C4; letter-spacing: 1px;">
+      <span class="text-uppercase fw_bold d-block mb-2" style="color: #00728A; letter-spacing: 1px;">
         Got Questions?
       </span>
       <h2 style="font-size: 2.3rem; font-weight: 800; color: #091E36;">
@@ -360,7 +360,7 @@ export function renderClinicalFaqsAccordionHtml(faqs: FaqItem[]): string {
                 <i class="fas fa-question-circle text-cyan me-2" style="font-size: 1.15rem;"></i>
                 ${escapeHtml(f.question)}
               </span>
-              <i class="fas fa-chevron-down" style="font-size: 0.9rem; color: #00A3C4; transition: transform 0.25s;"></i>
+              <i class="fas fa-chevron-down" style="font-size: 0.9rem; color: #00728A; transition: transform 0.25s;"></i>
             </button>
           </div>
           <div id="${cid}" class="collapse ${isFirst ? 'show' : ''}" aria-labelledby="${hid}" data-parent="#clinicalAccordion">

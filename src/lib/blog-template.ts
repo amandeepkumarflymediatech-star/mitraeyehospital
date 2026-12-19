@@ -60,11 +60,11 @@ export function buildBlogMainHtml(input: NewBlogTemplateInput): string {
         <article class="service-details-content">
           <div class="content-style-one mb-5">
             <div class="d-flex align-items-center flex-wrap gap-3 mb-4 pb-3" style="border-bottom: 1px solid #E2E8F0; font-size: 0.9rem; color: #64748B;">
-              <span class="badge" style="background: rgba(0, 163, 196, 0.12); color: #00A3C4; font-weight: 700; padding: 7px 14px; border-radius: 20px;">
+              <span class="badge" style="background: rgba(0, 114, 138, 0.12); color: #00728A; font-weight: 700; padding: 7px 14px; border-radius: 20px;">
                 ${categoryLabel}
               </span>
-              <span><i class="far fa-calendar-alt me-1" style="color: #00A3C4;"></i> ${publishedDate}</span>
-              <span><i class="far fa-user me-1" style="color: #00A3C4;"></i> By <strong>${author}</strong></span>
+              <span><i class="far fa-calendar-alt me-1" style="color: #00728A;"></i> ${publishedDate}</span>
+              <span><i class="far fa-user me-1" style="color: #00728A;"></i> By <strong>${author}</strong></span>
             </div>
             ${imageBlock}
             <div class="blog-rich-body" style="font-size: 1.08rem; color: #1a202c; line-height: 1.9;">
@@ -144,7 +144,7 @@ export function buildSeoPageMainHtml(input: NewSeoPageTemplateInput): string {
       <div class="col-lg-8 col-md-12 col-sm-12 content-side">
         <div class="service-details-content">
           <div class="content-style-one">
-            <span class="badge px-3 py-1 mb-3" style="background: rgba(0, 163, 196, 0.12); color: #00A3C4; font-size: 0.85rem; font-weight: 700; border-radius: 20px;">
+            <span class="badge px-3 py-1 mb-3" style="background: rgba(0, 114, 138, 0.12); color: #00728A; font-size: 0.85rem; font-weight: 700; border-radius: 20px;">
               ${subtitle}
             </span>
             <div style="font-size: 1.04rem; line-height: 1.85; color: #334155;">

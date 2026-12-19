@@ -53,6 +53,20 @@ function normalizeEmbedHtml(rawHtml: string): string {
     (_m, q: string, url: string) => `data-embed=${q}${buildSafeYouTubeEmbedUrl(url)}${q}`
   );
 
+  // Normalize low-contrast inline colors across static and DB-managed HTML
+  out = out.replace(/\bstyle=(["'])([^"']*)\1/gi, (_m, q: string, styleVal: string) => {
+    const updated = styleVal
+      .replace(/#00a3c4/gi, '#00728A')
+      .replace(/rgba\(\s*0\s*,\s*163\s*,\s*196\s*,/gi, 'rgba(0, 114, 138,')
+      .replace(/#94a3b8/gi, '#64748B');
+    return `style=${q}${updated}${q}`;
+  });
+
+  // Serve self-hosted WebP thumbnails for homepage YouTube embeds (eliminates short external cache TTL)
+  out = out
+    .replace(/https:\/\/i\.ytimg\.com\/vi\/6PpaQWCCTXo\/hqdefault\.jpg/gi, '/assets/images/banner/yt-6PpaQWCCTXo.webp')
+    .replace(/https:\/\/i\.ytimg\.com\/vi\/EQ1fumDrzkA\/hqdefault\.jpg/gi, '/assets/images/banner/yt-EQ1fumDrzkA.webp');
+
   out = out.replace(/<iframe\b([^>]*)>/gi, (full, attrs: string) => {
     if (!/youtube(?:-nocookie)?\.com\/embed\//i.test(attrs)) {
       return full;
@@ -181,7 +195,7 @@ export function PageContent({ html }: PageContentProps) {
             animateIn: 'fadeIn',
             smartSpeed: 1000,
             autoplay: 6000,
-            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            navText: ['<span class="fal fa-angle-left" aria-hidden="true"></span>', '<span class="fal fa-angle-right" aria-hidden="true"></span>'],
             responsive: { 0: { items: 1 }, 600: { items: 1 }, 800: { items: 1 }, 1024: { items: 1 } },
           },
         ],
@@ -193,7 +207,7 @@ export function PageContent({ html }: PageContentProps) {
             nav: true,
             smartSpeed: 500,
             autoplay: 1000,
-            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            navText: ['<span class="fal fa-angle-left" aria-hidden="true"></span>', '<span class="fal fa-angle-right" aria-hidden="true"></span>'],
             responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 1 }, 800: { items: 1 }, 1200: { items: 1 } },
           },
         ],
@@ -205,7 +219,7 @@ export function PageContent({ html }: PageContentProps) {
             nav: true,
             smartSpeed: 500,
             autoplay: 1000,
-            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            navText: ['<span class="fal fa-angle-left" aria-hidden="true"></span>', '<span class="fal fa-angle-right" aria-hidden="true"></span>'],
             responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 1 }, 800: { items: 2 }, 1200: { items: 2 } },
           },
         ],
@@ -217,7 +231,7 @@ export function PageContent({ html }: PageContentProps) {
             nav: true,
             smartSpeed: 500,
             autoplay: 1000,
-            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            navText: ['<span class="fal fa-angle-left" aria-hidden="true"></span>', '<span class="fal fa-angle-right" aria-hidden="true"></span>'],
             responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 2 }, 800: { items: 2 }, 1200: { items: 3 } },
           },
         ],
@@ -229,7 +243,7 @@ export function PageContent({ html }: PageContentProps) {
             nav: true,
             smartSpeed: 500,
             autoplay: 1000,
-            navText: ['<span class="fal fa-angle-left"></span>', '<span class="fal fa-angle-right"></span>'],
+            navText: ['<span class="fal fa-angle-left" aria-hidden="true"></span>', '<span class="fal fa-angle-right" aria-hidden="true"></span>'],
             responsive: { 0: { items: 1 }, 480: { items: 1 }, 600: { items: 2 }, 800: { items: 3 }, 1200: { items: 4 } },
           },
         ],
@@ -241,6 +255,14 @@ export function PageContent({ html }: PageContentProps) {
             if (!$(this).hasClass('owl-loaded')) {
               $(this).owlCarousel(cfg);
             }
+            this.querySelectorAll('.owl-prev, .owl-next').forEach((btn) => {
+              btn.removeAttribute('role');
+              if (btn.classList.contains('owl-prev')) {
+                btn.setAttribute('aria-label', 'Previous slide');
+              } else if (btn.classList.contains('owl-next')) {
+                btn.setAttribute('aria-label', 'Next slide');
+              }
+            });
           });
         }
       }

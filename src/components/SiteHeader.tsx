@@ -4,6 +4,9 @@ import type { EditableSiteSettings } from '@/lib/db';
 export function SiteHeader({ settings }: { settings: EditableSiteSettings }) {
   return (
     <>
+      <a href="#main-content" className="skip-link visually-hidden">
+        Skip to main content
+      </a>
       <header className="main-header">
         {/* Header Top */}
         <div className="header-top">
@@ -71,12 +74,16 @@ export function SiteHeader({ settings }: { settings: EditableSiteSettings }) {
                 </figure>
               </div>
               <div className="menu-area clearfix">
-                <div className="mobile-nav-toggler">
-                  <i className="icon-bar" />
-                  <i className="icon-bar" />
-                  <i className="icon-bar" />
-                </div>
-                <nav className="main-menu navbar-expand-md navbar-light">
+                <button
+                  type="button"
+                  className="mobile-nav-toggler"
+                  aria-label="Open navigation menu"
+                >
+                  <i className="icon-bar" aria-hidden="true" />
+                  <i className="icon-bar" aria-hidden="true" />
+                  <i className="icon-bar" aria-hidden="true" />
+                </button>
+                <nav className="main-menu navbar-expand-md navbar-light" aria-label="Primary">
                   <div className="collapse navbar-collapse show clearfix" id="navbarSupportedContent">
                     <ul className="navigation clearfix">
                       <li>
@@ -172,7 +179,7 @@ export function SiteHeader({ settings }: { settings: EditableSiteSettings }) {
                 </figure>
               </div>
               <div className="menu-area clearfix">
-                <nav className="main-menu clearfix" />
+                <nav className="main-menu clearfix" aria-label="Sticky" />
               </div>
               <div className="nav-right">
                 <div className="btn-box">
@@ -189,10 +196,14 @@ export function SiteHeader({ settings }: { settings: EditableSiteSettings }) {
       {/* Mobile Menu (menu-outer populated by script.js) */}
       <div className="mobile-menu">
         <div className="menu-backdrop" />
-        <div className="close-btn">
-          <i className="fas fa-times" />
-        </div>
-        <nav className="menu-box">
+        <button
+          type="button"
+          className="close-btn"
+          aria-label="Close navigation menu"
+        >
+          <i className="fas fa-times" aria-hidden="true" />
+        </button>
+        <nav className="menu-box" aria-label="Mobile">
           <div className="nav-logo">
             <Link href="/">
               <img
