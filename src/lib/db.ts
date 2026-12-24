@@ -2,6 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import mysql, { type Pool, type ResultSetHeader, type RowDataPacket } from 'mysql2/promise';
 import type { PageData } from '@/types/site';
+import { getOrSetTtl, invalidateTtlPrefix } from '@/lib/ttl-cache';
+
+const CACHE_TTL_MS = 60_000;
+
+export function invalidateDbContentCache(): void {
+  invalidateTtlPrefix('db:');
+  invalidateTtlPrefix('resolved:');
+}
 
 export interface InquiryRecord {
   requestType: 'booking' | 'contact';
@@ -422,23 +430,25 @@ function writeFallbackPages(map: Record<string, PageData>) {
 }
 
 export async function getPageFromMysql(routePath: string): Promise<PageData | null> {
-  const pool = getMysqlPool();
-  if (!pool) {
-    const fallback = readFallbackPages();
-    return fallback[routePath] || null;
-  }
+  return getOrSetTtl(`db:page:${routePath}`, CACHE_TTL_MS, async () => {
+    const pool = getMysqlPool();
+    if (!pool) {
+      const fallback = readFallbackPages();
+      return fallback[routePath] || null;
+    }
 
-  try {
-    await ensurePagesTable(pool);
-    const [rows] = await pool.execute<PageRow[]>(
-      `SELECT * FROM \`pages\` WHERE route_path = ? OR decoded_path = ? LIMIT 1`,
-      [routePath, routePath]
-    );
-    if (!rows.length) return null;
-    return rowToPageData(rows[0]);
-  } catch {
-    return null;
-  }
+    try {
+      await ensurePagesTable(pool);
+      const [rows] = await pool.execute<PageRow[]>(
+        `SELECT * FROM \`pages\` WHERE route_path = ? OR decoded_path = ? LIMIT 1`,
+        [routePath, routePath]
+      );
+      if (!rows.length) return null;
+      return rowToPageData(rows[0]);
+    } catch {
+      return null;
+    }
+  });
 }
 
 export async function listDbPagesMeta(): Promise<
@@ -454,47 +464,49 @@ export async function listDbPagesMeta(): Promise<
     wasEditedAfterSeed?: boolean;
   }>
 > {
-  const pool = getMysqlPool();
-  if (!pool) {
-    const fallback = readFallbackPages();
-    return Object.values(fallback).map((p) => ({
-      routePath: p.routePath,
-      decodedPath: p.decodedPath,
-      category: p.category,
-      title: p.seo.title,
-      metaDescription: p.seo.metaDescription,
-      wordCount: p.content.wordCount,
-      ogImage: p.seo.openGraph['og:image'] || null,
-      updatedAt: new Date().toISOString(),
-      wasEditedAfterSeed: true,
-    }));
-  }
+  return getOrSetTtl('db:pagesMeta', CACHE_TTL_MS, async () => {
+    const pool = getMysqlPool();
+    if (!pool) {
+      const fallback = readFallbackPages();
+      return Object.values(fallback).map((p) => ({
+        routePath: p.routePath,
+        decodedPath: p.decodedPath,
+        category: p.category,
+        title: p.seo.title,
+        metaDescription: p.seo.metaDescription,
+        wordCount: p.content.wordCount,
+        ogImage: p.seo.openGraph['og:image'] || null,
+        updatedAt: new Date().toISOString(),
+        wasEditedAfterSeed: true,
+      }));
+    }
 
-  try {
-    await ensurePagesTable(pool);
-    const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT route_path, decoded_path, category, title, meta_description, word_count, open_graph, created_at, updated_at
-       FROM \`pages\` ORDER BY updated_at DESC`
-    );
-    return rows.map((r) => {
-      const og = parseJsonCol<Record<string, string>>(r.open_graph, {});
-      const createdMs = r.created_at ? new Date(r.created_at).getTime() : 0;
-      const updatedMs = r.updated_at ? new Date(r.updated_at).getTime() : 0;
-      return {
-        routePath: String(r.route_path),
-        decodedPath: String(r.decoded_path),
-        category: String(r.category),
-        title: String(r.title || ''),
-        metaDescription: String(r.meta_description || ''),
-        wordCount: Number(r.word_count || 0),
-        ogImage: og['og:image'] || null,
-        updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : '',
-        wasEditedAfterSeed: updatedMs - createdMs > 5000,
-      };
-    });
-  } catch {
-    return [];
-  }
+    try {
+      await ensurePagesTable(pool);
+      const [rows] = await pool.query<RowDataPacket[]>(
+        `SELECT route_path, decoded_path, category, title, meta_description, word_count, open_graph, created_at, updated_at
+         FROM \`pages\` ORDER BY updated_at DESC`
+      );
+      return rows.map((r) => {
+        const og = parseJsonCol<Record<string, string>>(r.open_graph, {});
+        const createdMs = r.created_at ? new Date(r.created_at).getTime() : 0;
+        const updatedMs = r.updated_at ? new Date(r.updated_at).getTime() : 0;
+        return {
+          routePath: String(r.route_path),
+          decodedPath: String(r.decoded_path),
+          category: String(r.category),
+          title: String(r.title || ''),
+          metaDescription: String(r.meta_description || ''),
+          wordCount: Number(r.word_count || 0),
+          ogImage: og['og:image'] || null,
+          updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : '',
+          wasEditedAfterSeed: updatedMs - createdMs > 5000,
+        };
+      });
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function upsertPageInDb(input: UpsertPageInput): Promise<{ storage: 'mysql' | 'file' }> {
@@ -560,6 +572,7 @@ export async function upsertPageInDb(input: UpsertPageInput): Promise<{ storage:
       links: { internal: [], external: [], tel: [], mailto: [] },
     };
     writeFallbackPages(map);
+    invalidateDbContentCache();
     return { storage: 'file' };
   }
 
@@ -634,6 +647,7 @@ export async function upsertPageInDb(input: UpsertPageInput): Promise<{ storage:
     ]
   );
 
+  invalidateDbContentCache();
   return { storage: 'mysql' };
 }
 
@@ -651,37 +665,40 @@ export async function deletePageInDb(routePath: string, markStaticDeleted = true
   if (markStaticDeleted) {
     await addDeletedRoute(routePath);
   }
+  invalidateDbContentCache();
 }
 
 const DELETED_ROUTES_FALLBACK_FILE = path.join(DATA_FALLBACK_DIR, 'deleted-routes.json');
 
 export async function getDeletedRoutes(): Promise<string[]> {
-  const pool = getMysqlPool();
-  if (pool) {
-    try {
-      await ensureSettingsTable(pool);
-      const [rows] = await pool.execute<RowDataPacket[]>(
-        `SELECT setting_value FROM \`site_settings\` WHERE setting_key = 'deleted_routes' LIMIT 1`
-      );
-      if (rows.length) {
-        const parsed = parseJsonCol<unknown>(rows[0].setting_value, []);
-        return Array.isArray(parsed) ? parsed.map(String) : [];
+  return getOrSetTtl('db:deletedRoutes', CACHE_TTL_MS, async () => {
+    const pool = getMysqlPool();
+    if (pool) {
+      try {
+        await ensureSettingsTable(pool);
+        const [rows] = await pool.execute<RowDataPacket[]>(
+          `SELECT setting_value FROM \`site_settings\` WHERE setting_key = 'deleted_routes' LIMIT 1`
+        );
+        if (rows.length) {
+          const parsed = parseJsonCol<unknown>(rows[0].setting_value, []);
+          return Array.isArray(parsed) ? parsed.map(String) : [];
+        }
+        return [];
+      } catch {
+        // fall through
       }
-      return [];
-    } catch {
-      // fall through
     }
-  }
 
-  if (fs.existsSync(DELETED_ROUTES_FALLBACK_FILE)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(DELETED_ROUTES_FALLBACK_FILE, 'utf8')) as unknown;
-      return Array.isArray(parsed) ? parsed.map(String) : [];
-    } catch {
-      return [];
+    if (fs.existsSync(DELETED_ROUTES_FALLBACK_FILE)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(DELETED_ROUTES_FALLBACK_FILE, 'utf8')) as unknown;
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch {
+        return [];
+      }
     }
-  }
-  return [];
+    return [];
+  });
 }
 
 async function saveDeletedRoutes(routes: string[]): Promise<void> {
@@ -694,10 +711,12 @@ async function saveDeletedRoutes(routes: string[]): Promise<void> {
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
       [JSON.stringify(unique)]
     );
+    invalidateDbContentCache();
     return;
   }
   fs.mkdirSync(DATA_FALLBACK_DIR, { recursive: true });
   fs.writeFileSync(DELETED_ROUTES_FALLBACK_FILE, JSON.stringify(unique, null, 2), 'utf8');
+  invalidateDbContentCache();
 }
 
 export async function addDeletedRoute(routePath: string): Promise<void> {
@@ -716,40 +735,42 @@ export async function removeDeletedRoute(routePath: string): Promise<void> {
 }
 
 export async function getGlobalScripts(): Promise<GlobalScriptsConfig> {
-  const pool = getMysqlPool();
-  if (pool) {
-    try {
-      await ensureSettingsTable(pool);
-      const [rows] = await pool.execute<RowDataPacket[]>(
-        `SELECT setting_value, updated_at FROM \`site_settings\` WHERE setting_key = 'global_scripts' LIMIT 1`
-      );
-      if (rows.length) {
-        const val = parseJsonCol<Partial<GlobalScriptsConfig>>(rows[0].setting_value, {});
-        return {
-          headerScripts: val.headerScripts || '',
-          footerScripts: val.footerScripts || '',
-          updatedAt: rows[0].updated_at ? new Date(rows[0].updated_at).toISOString() : undefined,
-        };
+  return getOrSetTtl('db:globalScripts', CACHE_TTL_MS, async () => {
+    const pool = getMysqlPool();
+    if (pool) {
+      try {
+        await ensureSettingsTable(pool);
+        const [rows] = await pool.execute<RowDataPacket[]>(
+          `SELECT setting_value, updated_at FROM \`site_settings\` WHERE setting_key = 'global_scripts' LIMIT 1`
+        );
+        if (rows.length) {
+          const val = parseJsonCol<Partial<GlobalScriptsConfig>>(rows[0].setting_value, {});
+          return {
+            headerScripts: val.headerScripts || '',
+            footerScripts: val.footerScripts || '',
+            updatedAt: rows[0].updated_at ? new Date(rows[0].updated_at).toISOString() : undefined,
+          };
+        }
+      } catch {
+        // fall through to local file
       }
-    } catch {
-      // fall through to local file
     }
-  }
 
-  if (fs.existsSync(SCRIPTS_FALLBACK_FILE)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(SCRIPTS_FALLBACK_FILE, 'utf8')) as Partial<GlobalScriptsConfig>;
-      return {
-        headerScripts: parsed.headerScripts || '',
-        footerScripts: parsed.footerScripts || '',
-        updatedAt: parsed.updatedAt,
-      };
-    } catch {
-      // ignore
+    if (fs.existsSync(SCRIPTS_FALLBACK_FILE)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(SCRIPTS_FALLBACK_FILE, 'utf8')) as Partial<GlobalScriptsConfig>;
+        return {
+          headerScripts: parsed.headerScripts || '',
+          footerScripts: parsed.footerScripts || '',
+          updatedAt: parsed.updatedAt,
+        };
+      } catch {
+        // ignore
+      }
     }
-  }
 
-  return { headerScripts: '', footerScripts: '' };
+    return { headerScripts: '', footerScripts: '' };
+  });
 }
 
 export async function saveGlobalScripts(
@@ -767,11 +788,13 @@ export async function saveGlobalScripts(
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
       [JSON.stringify(value)]
     );
+    invalidateDbContentCache();
     return { storage: 'mysql', updatedAt };
   }
 
   fs.mkdirSync(DATA_FALLBACK_DIR, { recursive: true });
   fs.writeFileSync(SCRIPTS_FALLBACK_FILE, JSON.stringify(value, null, 2), 'utf8');
+  invalidateDbContentCache();
   return { storage: 'file', updatedAt };
 }
 
@@ -805,36 +828,38 @@ export const DEFAULT_EDITABLE_SITE_SETTINGS: EditableSiteSettings = {
 };
 
 export async function getEditableSiteSettings(): Promise<EditableSiteSettings> {
-  const pool = getMysqlPool();
-  if (pool) {
-    try {
-      await ensureSettingsTable(pool);
-      const [rows] = await pool.execute<RowDataPacket[]>(
-        `SELECT setting_value, updated_at FROM \`site_settings\` WHERE setting_key = 'public_site_settings' LIMIT 1`
-      );
-      if (rows.length) {
-        const val = parseJsonCol<Partial<EditableSiteSettings>>(rows[0].setting_value, {});
-        return {
-          ...DEFAULT_EDITABLE_SITE_SETTINGS,
-          ...val,
-          updatedAt: rows[0].updated_at ? new Date(rows[0].updated_at).toISOString() : undefined,
-        };
+  return getOrSetTtl('db:siteSettings', CACHE_TTL_MS, async () => {
+    const pool = getMysqlPool();
+    if (pool) {
+      try {
+        await ensureSettingsTable(pool);
+        const [rows] = await pool.execute<RowDataPacket[]>(
+          `SELECT setting_value, updated_at FROM \`site_settings\` WHERE setting_key = 'public_site_settings' LIMIT 1`
+        );
+        if (rows.length) {
+          const val = parseJsonCol<Partial<EditableSiteSettings>>(rows[0].setting_value, {});
+          return {
+            ...DEFAULT_EDITABLE_SITE_SETTINGS,
+            ...val,
+            updatedAt: rows[0].updated_at ? new Date(rows[0].updated_at).toISOString() : undefined,
+          };
+        }
+      } catch {
+        // fall through
       }
-    } catch {
-      // fall through
     }
-  }
 
-  if (fs.existsSync(SETTINGS_FALLBACK_FILE)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(SETTINGS_FALLBACK_FILE, 'utf8')) as Partial<EditableSiteSettings>;
-      return { ...DEFAULT_EDITABLE_SITE_SETTINGS, ...parsed };
-    } catch {
-      // ignore
+    if (fs.existsSync(SETTINGS_FALLBACK_FILE)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(SETTINGS_FALLBACK_FILE, 'utf8')) as Partial<EditableSiteSettings>;
+        return { ...DEFAULT_EDITABLE_SITE_SETTINGS, ...parsed };
+      } catch {
+        // ignore
+      }
     }
-  }
 
-  return { ...DEFAULT_EDITABLE_SITE_SETTINGS };
+    return { ...DEFAULT_EDITABLE_SITE_SETTINGS };
+  });
 }
 
 export async function saveEditableSiteSettings(
@@ -856,11 +881,13 @@ export async function saveEditableSiteSettings(
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
       [JSON.stringify(settings)]
     );
+    invalidateDbContentCache();
     return { storage: 'mysql', settings };
   }
 
   fs.mkdirSync(DATA_FALLBACK_DIR, { recursive: true });
   fs.writeFileSync(SETTINGS_FALLBACK_FILE, JSON.stringify(settings, null, 2), 'utf8');
+  invalidateDbContentCache();
   return { storage: 'file', settings };
 }
 
@@ -880,41 +907,43 @@ export const DEFAULT_SEO_FILES_CONFIG: SeoFilesConfig = {
 };
 
 export async function getSeoFilesConfig(): Promise<SeoFilesConfig> {
-  const pool = getMysqlPool();
-  if (pool) {
-    try {
-      await ensureSettingsTable(pool);
-      const [rows] = await pool.execute<RowDataPacket[]>(
-        `SELECT setting_value, updated_at FROM \`site_settings\` WHERE setting_key = 'seo_files_config' LIMIT 1`
-      );
-      if (rows.length) {
-        const val = parseJsonCol<Partial<SeoFilesConfig>>(rows[0].setting_value, {});
+  return getOrSetTtl('db:seoFilesConfig', CACHE_TTL_MS, async () => {
+    const pool = getMysqlPool();
+    if (pool) {
+      try {
+        await ensureSettingsTable(pool);
+        const [rows] = await pool.execute<RowDataPacket[]>(
+          `SELECT setting_value, updated_at FROM \`site_settings\` WHERE setting_key = 'seo_files_config' LIMIT 1`
+        );
+        if (rows.length) {
+          const val = parseJsonCol<Partial<SeoFilesConfig>>(rows[0].setting_value, {});
+          return {
+            ...DEFAULT_SEO_FILES_CONFIG,
+            ...val,
+            sitemapExcludedRoutes: Array.isArray(val.sitemapExcludedRoutes) ? val.sitemapExcludedRoutes : [],
+            updatedAt: rows[0].updated_at ? new Date(rows[0].updated_at).toISOString() : undefined,
+          };
+        }
+      } catch {
+        // fall through
+      }
+    }
+
+    if (fs.existsSync(SEO_FILES_FALLBACK_FILE)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(SEO_FILES_FALLBACK_FILE, 'utf8')) as Partial<SeoFilesConfig>;
         return {
           ...DEFAULT_SEO_FILES_CONFIG,
-          ...val,
-          sitemapExcludedRoutes: Array.isArray(val.sitemapExcludedRoutes) ? val.sitemapExcludedRoutes : [],
-          updatedAt: rows[0].updated_at ? new Date(rows[0].updated_at).toISOString() : undefined,
+          ...parsed,
+          sitemapExcludedRoutes: Array.isArray(parsed.sitemapExcludedRoutes) ? parsed.sitemapExcludedRoutes : [],
         };
+      } catch {
+        // ignore
       }
-    } catch {
-      // fall through
     }
-  }
 
-  if (fs.existsSync(SEO_FILES_FALLBACK_FILE)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(SEO_FILES_FALLBACK_FILE, 'utf8')) as Partial<SeoFilesConfig>;
-      return {
-        ...DEFAULT_SEO_FILES_CONFIG,
-        ...parsed,
-        sitemapExcludedRoutes: Array.isArray(parsed.sitemapExcludedRoutes) ? parsed.sitemapExcludedRoutes : [],
-      };
-    } catch {
-      // ignore
-    }
-  }
-
-  return { ...DEFAULT_SEO_FILES_CONFIG };
+    return { ...DEFAULT_SEO_FILES_CONFIG };
+  });
 }
 
 export async function saveSeoFilesConfig(
@@ -939,10 +968,12 @@ export async function saveSeoFilesConfig(
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
       [JSON.stringify(config)]
     );
+    invalidateDbContentCache();
     return { storage: 'mysql', config };
   }
 
   fs.mkdirSync(DATA_FALLBACK_DIR, { recursive: true });
   fs.writeFileSync(SEO_FILES_FALLBACK_FILE, JSON.stringify(config, null, 2), 'utf8');
+  invalidateDbContentCache();
   return { storage: 'file', config };
 }

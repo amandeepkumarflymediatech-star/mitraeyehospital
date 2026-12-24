@@ -223,19 +223,71 @@ export function normalizeTechnicalHtml(html: string, page: PageData): string {
 
   let out = html;
 
-  // 1. Replace missing migrated assets & use optimized WebP blog graphics
-  out = out.replace(
-    /\/assets\/images\/uploads\/2024\/09\/e8b373_e6ece96058f7419381e082ef78193511mv2\.webp/gi,
-    '/assets/images/uploads/2025/04/Macular-degeneration-and-glaucoma-1.jpg'
-  );
-  out = out.replace(
-    /\/assets\/images\/uploads\/blogs\/1795867526_CataractSurgeryAfterLASIK\.png/gi,
-    '/assets/images/uploads/blogs/1795867526_CataractSurgeryAfterLASIK.webp'
-  );
-  out = out.replace(
-    /\/assets\/images\/uploads\/blogs\/1795158545_MacularDegenerationvsCataractsInfographic\.png/gi,
-    '/assets/images/uploads/blogs/1795158545_MacularDegenerationvsCataractsInfographic.webp'
-  );
+  // 1. Replace missing migrated assets & use optimized WebP blog/card graphics
+  const assetReplacements: Array<[string, string]> = [
+    [
+      '/assets/images/uploads/2024/09/e8b373_e6ece96058f7419381e082ef78193511mv2.webp',
+      '/assets/images/uploads/2025/04/Macular-degeneration-and-glaucoma-1.jpg',
+    ],
+    [
+      '/assets/images/uploads/blogs/1795867526_CataractSurgeryAfterLASIK.png',
+      '/assets/images/uploads/blogs/1795867526_CataractSurgeryAfterLASIK.webp',
+    ],
+    [
+      '/assets/images/uploads/blogs/1795158545_MacularDegenerationvsCataractsInfographic.png',
+      '/assets/images/uploads/blogs/1795158545_MacularDegenerationvsCataractsInfographic.webp',
+    ],
+    [
+      '/assets/images/uploads/2026/02/WhatsApp-Image-2026-02-23-at-11_0000_WhatsApp-Image-2026-02-23-at-11.42.33-AM.jpg',
+      '/assets/images/uploads/2026/02/WhatsApp-Image-2026-02-23-at-11_0000_WhatsApp-Image-2026-02-23-at-11.42.33-AM.webp',
+    ],
+    [
+      '/assets/images/uploads/2026/02/WhatsApp-Image-2026-02-23-at-11_0001_WhatsApp-Image-2026-02-23-at-11.42.33-AM-1.jpg',
+      '/assets/images/uploads/2026/02/WhatsApp-Image-2026-02-23-at-11_0001_WhatsApp-Image-2026-02-23-at-11.42.33-AM-1.webp',
+    ],
+    [
+      '/assets/images/uploads/2026/02/WhatsApp-Image-2026-02-23-at-11_0002_Background.jpg',
+      '/assets/images/uploads/2026/02/WhatsApp-Image-2026-02-23-at-11_0002_Background.webp',
+    ],
+    ['/assets/images/uploads/2025/12/first-n1.jpg', '/assets/images/uploads/2025/12/first-n1.webp'],
+    ['/assets/images/uploads/2021/06/Blade-Free-Cataract-Surgery-1.jpg', '/assets/images/uploads/2021/06/Blade-Free-Cataract-Surgery-1.webp'],
+    ['/assets/images/uploads/2021/06/lasik-surgery-2.jpg', '/assets/images/uploads/2021/06/lasik-surgery-2.webp'],
+    ['/assets/images/uploads/2024/06/newImg1.jpg', '/assets/images/uploads/2024/06/newImg1.webp'],
+    ['/assets/images/uploads/2025/11/DSC00357-scaled.webp', '/assets/images/uploads/2025/11/DSC00357-scaled-card.webp'],
+    ['/assets/images/uploads/2025/11/DSC3304-scaled.webp', '/assets/images/uploads/2025/11/DSC3304-scaled-card.webp'],
+    ['/assets/images/uploads/2026/10/Contact-Lens-Overwear_-Eye-Health-Guide.webp', '/assets/images/uploads/2026/10/Contact-Lens-Overwear_-Eye-Health-Guide-card.webp'],
+    ['/assets/images/uploads/2026/10/Retina-Detachment-Medical-Infographic.webp', '/assets/images/uploads/2026/10/Retina-Detachment-Medical-Infographic-card.webp'],
+    ['/assets/images/shape/shape-1.png', '/assets/images/shape/shape-1.webp'],
+    ['/assets/images/shape/shape-4.png', '/assets/images/shape/shape-4.webp'],
+    ['/assets/images/shape/shape-5.png', '/assets/images/shape/shape-5.webp'],
+  ];
+  for (const [from, to] of assetReplacements) {
+    if (out.includes(from)) {
+      out = out.split(from).join(to);
+    }
+  }
+
+  if (page.routePath === '/') {
+    const homeCardReplacements: Array<[string, string]> = [
+      ['/assets/images/uploads/2025/11/DSC00357-scaled.jpg', '/assets/images/uploads/2025/11/DSC00357-scaled-card.webp'],
+      ['/assets/images/uploads/2025/11/DSC3304-scaled.jpg', '/assets/images/uploads/2025/11/DSC3304-scaled-card.webp'],
+      [
+        '/assets/images/uploads/2026/10/Contact-Lens-Overwear_-Eye-Health-Guide.png',
+        '/assets/images/uploads/2026/10/Contact-Lens-Overwear_-Eye-Health-Guide-card.webp',
+      ],
+      [
+        '/assets/images/uploads/2026/10/Retina-Detachment-Medical-Infographic.png',
+        '/assets/images/uploads/2026/10/Retina-Detachment-Medical-Infographic-card.webp',
+      ],
+      ['/assets/images/resource/about-1.jpg', '/assets/images/resource/about-1.webp'],
+      ['/assets/images/banner/hero-video-thumb.jpg', '/assets/images/banner/hero-video-thumb.webp'],
+    ];
+    for (const [from, to] of homeCardReplacements) {
+      if (out.includes(from)) {
+        out = out.split(from).join(to);
+      }
+    }
+  }
 
   // 2. Fix known dead internal link targets in article HTML
   out = out.replace(

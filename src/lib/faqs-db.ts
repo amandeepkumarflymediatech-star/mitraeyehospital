@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import defaultFaqs from '@/data/default-faqs.json';
-import { getMysqlPool } from '@/lib/db';
+import { getMysqlPool, invalidateDbContentCache } from '@/lib/db';
+import { getOrSetTtl, invalidateTtlPrefix } from '@/lib/ttl-cache';
 import type { PageData } from '@/types/site';
 
 export interface FaqItem {
@@ -149,22 +150,23 @@ export async function listFaqs(options?: {
   showOnFaqsPage?: boolean;
   q?: string;
 }): Promise<{ storage: 'mysql' | 'file'; items: FaqItem[] }> {
-  const ready = await ensureFaqsTable().catch(() => false);
-  const pool = ready ? getMysqlPool() : null;
+  const base = await getOrSetTtl('faqs:all', 60_000, async () => {
+    const ready = await ensureFaqsTable().catch(() => false);
+    const pool = ready ? getMysqlPool() : null;
 
-  let items: FaqItem[];
-  let storage: 'mysql' | 'file' = 'file';
+    if (pool) {
+      const [rows] = await pool.query<FaqRow[]>(
+        `SELECT * FROM \`faqs\` ORDER BY sort_order ASC, id ASC`
+      );
+      return { storage: 'mysql' as const, items: rows.map(rowToFaq) };
+    }
+    return {
+      storage: 'file' as const,
+      items: readFallbackFaqs().sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id),
+    };
+  });
 
-  if (pool) {
-    const [rows] = await pool.query<FaqRow[]>(
-      `SELECT * FROM \`faqs\` ORDER BY sort_order ASC, id ASC`
-    );
-    items = rows.map(rowToFaq);
-    storage = 'mysql';
-  } else {
-    items = readFallbackFaqs().sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
-  }
-
+  let items = base.items;
   if (options?.onlyActive) items = items.filter((f) => f.isActive);
   if (options?.showOnHome) items = items.filter((f) => f.showOnHome);
   if (options?.showOnFaqsPage) items = items.filter((f) => f.showOnFaqsPage);
@@ -175,7 +177,7 @@ export async function listFaqs(options?: {
     );
   }
 
-  return { storage, items };
+  return { storage: base.storage, items };
 }
 
 export async function createFaqInDb(input: UpsertFaqInput): Promise<{ storage: 'mysql' | 'file'; item: FaqItem }> {
@@ -197,6 +199,8 @@ export async function createFaqInDb(input: UpsertFaqInput): Promise<{ storage: '
       ]
     );
     const [rows] = await pool.execute<FaqRow[]>(`SELECT * FROM \`faqs\` WHERE id = ? LIMIT 1`, [res.insertId]);
+    invalidateTtlPrefix('faqs:');
+    invalidateDbContentCache();
     return { storage: 'mysql', item: rowToFaq(rows[0]) };
   }
 
@@ -215,6 +219,8 @@ export async function createFaqInDb(input: UpsertFaqInput): Promise<{ storage: '
   };
   all.push(item);
   writeFallbackFaqs(all);
+  invalidateTtlPrefix('faqs:');
+  invalidateDbContentCache();
   return { storage: 'file', item };
 }
 
@@ -255,6 +261,8 @@ export async function updateFaqInDb(
       ]
     );
     const [rows] = await pool.execute<FaqRow[]>(`SELECT * FROM \`faqs\` WHERE id = ? LIMIT 1`, [id]);
+    invalidateTtlPrefix('faqs:');
+    invalidateDbContentCache();
     return { storage: 'mysql', item: rowToFaq(rows[0]) };
   }
 
@@ -267,6 +275,8 @@ export async function updateFaqInDb(
     updatedAt: new Date().toISOString(),
   };
   writeFallbackFaqs(all);
+  invalidateTtlPrefix('faqs:');
+  invalidateDbContentCache();
   return { storage: 'file', item: all[idx] };
 }
 
@@ -276,12 +286,16 @@ export async function deleteFaqFromDb(id: number): Promise<{ storage: 'mysql' | 
 
   if (pool) {
     const [res] = await pool.execute<ResultSetHeader>(`DELETE FROM \`faqs\` WHERE id = ?`, [id]);
+    invalidateTtlPrefix('faqs:');
+    invalidateDbContentCache();
     return { storage: 'mysql', deleted: res.affectedRows > 0 };
   }
 
   const all = readFallbackFaqs();
   const next = all.filter((f) => f.id !== id);
   writeFallbackFaqs(next);
+  invalidateTtlPrefix('faqs:');
+  invalidateDbContentCache();
   return { storage: 'file', deleted: next.length < all.length };
 }
 

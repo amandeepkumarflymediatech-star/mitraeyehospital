@@ -376,6 +376,10 @@ export function UpdateAuditTracker() {
     <main id="main-content" style={{ background: '#F8FAFD', padding: '56px 0 72px' }}>
       <div className="auto-container">
         {/* Top Hero Banner */}
+        <style>{`
+          #update-hero-title { color: #ffffff !important; }
+          #update-hero-subtitle { color: #e2e8f0 !important; }
+        `}</style>
         <div
           className="p-4 p-md-5 mb-4 text-white"
           style={{
@@ -397,10 +401,17 @@ export function UpdateAuditTracker() {
           >
             SEO Audit &amp; Technical Implementation Tracker
           </span>
-          <h1 style={{ fontSize: 'clamp(1.65rem, 3vw, 2.3rem)', fontWeight: 800, color: '#ffffff', marginBottom: 10 }}>
+          <h1
+            id="update-hero-title"
+            className="text-white"
+            style={{ fontSize: 'clamp(1.65rem, 3vw, 2.3rem)', fontWeight: 800, color: '#ffffff', marginBottom: 10 }}
+          >
             Mitra Eye Hospital &mdash; Website &amp; SEO Audit Status (/update)
           </h1>
-          <p style={{ color: '#CBD5E1', fontSize: '0.98rem', maxWidth: 820, marginBottom: 0, lineHeight: 1.65 }}>
+          <p
+            id="update-hero-subtitle"
+            style={{ color: '#E2E8F0', fontSize: '0.98rem', maxWidth: 820, marginBottom: 0, lineHeight: 1.65 }}
+          >
             Consolidated tracking board for the December 23, 2026 SEO audit covering 360+ sitemap URLs, structured data,
             crawling fixes, performance optimization, medical E-E-A-T trust copy, and local SEO pages.
           </p>

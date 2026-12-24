@@ -1,16 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { cache } from 'react';
 import type { PageData, PageIndexEntry, PagesIndexFile, SiteConfig } from '@/types/site';
 import { getDeletedRoutes, getPageFromMysql, listDbPagesMeta } from '@/lib/db';
 import { injectBlogCardsIntoArchiveHtml, paginateBlogArchiveHtml } from '@/lib/blog-template';
 import { applyDynamicFaqsToPage } from '@/lib/faqs-db';
 import { normalizeStructuredDataForPage, normalizeTechnicalHtml } from '@/lib/seo-schema';
+import { getOrSetTtl } from '@/lib/ttl-cache';
 
 const ROOT_DIR = process.cwd();
 
 let cachedIndex: PagesIndexFile | null = null;
 let cachedLiveByRoute: Map<string, PageIndexEntry> | null = null;
 let cachedSiteConfig: SiteConfig | null = null;
+const cachedStaticJsonByFile = new Map<string, PageData>();
 
 function safeDecode(value: string): string {
   try {
@@ -80,8 +83,13 @@ export function getPageDataByRoute(routePath: string): PageData | null {
   if (!entry) return null;
 
   const fullPath = path.join(ROOT_DIR, entry.files.json);
+  const cached = cachedStaticJsonByFile.get(fullPath);
+  if (cached) return cached;
+
   const raw = fs.readFileSync(fullPath, 'utf8');
-  return JSON.parse(raw) as PageData;
+  const parsed = JSON.parse(raw) as PageData;
+  cachedStaticJsonByFile.set(fullPath, parsed);
+  return parsed;
 }
 
 export function getHomePageData(): PageData {
@@ -126,62 +134,70 @@ export function getRootPageData(slug: string): PageData | null {
   return getPageDataByRoute(`/${decoded}/`) || getPageDataByRoute(`/${slug}/`);
 }
 
+const resolvePageDataInner = cache(async (routePath: string, blogPageNum: number): Promise<PageData | null> => {
+  const normalized = normalizeRouteKey(routePath);
+  const decoded = normalizeRouteKey(safeDecode(normalized));
+  const cacheKey = `resolved:${normalized}:p${normalized === '/blog/' ? blogPageNum : 1}`;
+
+  return getOrSetTtl(cacheKey, 60_000, async () => {
+    const deleted = new Set(await getDeletedRoutes());
+    if (deleted.has(normalized) || deleted.has(decoded)) {
+      return null;
+    }
+
+    const fromDb = (await getPageFromMysql(normalized)) || (await getPageFromMysql(decoded));
+    const basePage = fromDb || getPageDataByRoute(normalized) || getPageDataByRoute(decoded);
+    if (!basePage) return null;
+
+    let resolvedPage = basePage;
+
+    // If rendering /blog/, dynamically prepend new MySQL blogs and paginate (12 per page)
+    if (normalized === '/blog/') {
+      const dbPages = await listDbPagesMeta();
+      const indexRoutes = new Set(getAllLivePages().map((p) => normalizeRouteKey(p.routePath)));
+      const newBlogs = dbPages
+        .filter(
+          (p) =>
+            p.category === 'blog' &&
+            !indexRoutes.has(normalizeRouteKey(p.routePath)) &&
+            !deleted.has(normalizeRouteKey(p.routePath))
+        )
+        .map((b) => ({
+          routePath: b.routePath,
+          title: b.title,
+          excerpt: b.metaDescription,
+          image: b.ogImage || '/assets/images/background/banner-patient-care.jpg',
+          categoryLabel: 'New Article',
+        }));
+      const withNewBlogs =
+        newBlogs.length > 0
+          ? injectBlogCardsIntoArchiveHtml(basePage.content.mainHtml, newBlogs)
+          : basePage.content.mainHtml;
+      const paginatedHtml = paginateBlogArchiveHtml(withNewBlogs, blogPageNum, 12);
+      resolvedPage = {
+        ...basePage,
+        content: {
+          ...basePage.content,
+          mainHtml: paginatedHtml,
+        },
+      };
+    }
+
+    const withFaqs = await applyDynamicFaqsToPage(resolvedPage);
+    const withSchemas = normalizeStructuredDataForPage(withFaqs);
+    return {
+      ...withSchemas,
+      content: {
+        ...withSchemas.content,
+        mainHtml: normalizeTechnicalHtml(withSchemas.content.mainHtml, withSchemas),
+      },
+    };
+  });
+});
+
 export async function resolvePageData(
   routePath: string,
   options?: { page?: number }
 ): Promise<PageData | null> {
-  const normalized = normalizeRouteKey(routePath);
-  const decoded = normalizeRouteKey(safeDecode(normalized));
-  const deleted = new Set(await getDeletedRoutes());
-  if (deleted.has(normalized) || deleted.has(decoded)) {
-    return null;
-  }
-
-  const fromDb = (await getPageFromMysql(normalized)) || (await getPageFromMysql(decoded));
-  const basePage = fromDb || getPageDataByRoute(normalized) || getPageDataByRoute(decoded);
-  if (!basePage) return null;
-
-  let resolvedPage = basePage;
-
-  // If rendering /blog/, dynamically prepend new MySQL blogs and paginate (12 per page)
-  if (normalized === '/blog/') {
-    const dbPages = await listDbPagesMeta();
-    const indexRoutes = new Set(getAllLivePages().map((p) => normalizeRouteKey(p.routePath)));
-    const newBlogs = dbPages
-      .filter(
-        (p) =>
-          p.category === 'blog' &&
-          !indexRoutes.has(normalizeRouteKey(p.routePath)) &&
-          !deleted.has(normalizeRouteKey(p.routePath))
-      )
-      .map((b) => ({
-        routePath: b.routePath,
-        title: b.title,
-        excerpt: b.metaDescription,
-        image: b.ogImage || '/assets/images/background/banner-patient-care.jpg',
-        categoryLabel: 'New Article',
-      }));
-    const withNewBlogs =
-      newBlogs.length > 0
-        ? injectBlogCardsIntoArchiveHtml(basePage.content.mainHtml, newBlogs)
-        : basePage.content.mainHtml;
-    const paginatedHtml = paginateBlogArchiveHtml(withNewBlogs, options?.page || 1, 12);
-    resolvedPage = {
-      ...basePage,
-      content: {
-        ...basePage.content,
-        mainHtml: paginatedHtml,
-      },
-    };
-  }
-
-  const withFaqs = await applyDynamicFaqsToPage(resolvedPage);
-  const withSchemas = normalizeStructuredDataForPage(withFaqs);
-  return {
-    ...withSchemas,
-    content: {
-      ...withSchemas.content,
-      mainHtml: normalizeTechnicalHtml(withSchemas.content.mainHtml, withSchemas),
-    },
-  };
+  return resolvePageDataInner(routePath, options?.page || 1);
 }

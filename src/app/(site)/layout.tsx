@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import { headers } from 'next/headers';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -103,10 +104,16 @@ export default async function SiteLayout({
           />
         )}
         <link href="/assets/css/bundle.min.css?v=1.2" rel="stylesheet" />
-        <link href="/assets/css/font-awesome-all.css?v=2.1" rel="stylesheet" />
-        <link href="/assets/css/flaticon.css?v=2.1" rel="stylesheet" />
-        <link href="/assets/css/elpath.css?v=1.2" rel="stylesheet" />
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              '.p_relative{position:relative}.p_absolute{position:absolute}.d_block{display:block}.fw_bold{font-weight:700}.fw_medium{font-weight:500}.fw_sbold{font-weight:600}.mr_30{margin-right:30px}.mr_40{margin-right:40px}.ml_30{margin-left:30px}.pr_130{padding-right:130px}.pb_100{padding-bottom:100px}.owl-carousel:not(.owl-loaded){display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory}.owl-carousel:not(.owl-loaded)>*{flex:0 0 auto;max-width:100%}',
+          }}
+        />
         <noscript>
+          <link href="/assets/css/font-awesome-all.css?v=2.1" rel="stylesheet" />
+          <link href="/assets/css/flaticon.css?v=2.1" rel="stylesheet" />
+          <link href="/assets/css/elpath.css?v=1.2" rel="stylesheet" />
           <link href="/assets/css/owl.css?v=1.2" rel="stylesheet" />
           <link href="/assets/css/jquery.fancybox.min.css?v=1.2" rel="stylesheet" />
           <link href="/assets/css/animate.css?v=1.2" rel="stylesheet" />
@@ -121,23 +128,6 @@ export default async function SiteLayout({
             }}
           />
         ))}
-        {gtmId && !hasGtmInGlobal && (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`,
-            }}
-          />
-        )}
-        {ga4Id && !hasGa4InGlobal && (
-          <>
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga4Id}');`,
-              }}
-            />
-          </>
-        )}
         <GlobalScriptsHead rawHtml={globalScripts.headerScripts} />
       </head>
       <body>
@@ -148,6 +138,32 @@ export default async function SiteLayout({
           <FloatingWidgets settings={siteSettings} />
         </div>
         <LegacyScripts />
+        {gtmId && !hasGtmInGlobal ? (
+          <Script
+            id="gtm-loader"
+            strategy="lazyOnload"
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`,
+            }}
+          />
+        ) : (
+          ga4Id &&
+          !hasGa4InGlobal && (
+            <>
+              <Script
+                src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}
+                strategy="lazyOnload"
+              />
+              <Script
+                id="ga4-config"
+                strategy="lazyOnload"
+                dangerouslySetInnerHTML={{
+                  __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga4Id}');`,
+                }}
+              />
+            </>
+          )
+        )}
         <GlobalScriptsFooter rawHtml={globalScripts.footerScripts} />
       </body>
     </html>

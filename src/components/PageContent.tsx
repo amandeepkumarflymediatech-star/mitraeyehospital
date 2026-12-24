@@ -326,6 +326,8 @@ export function PageContent({ html }: PageContentProps) {
     };
 
     const timer = window.setTimeout(initWidgets, 60);
+    const onLegacyReady = () => initWidgets();
+    window.addEventListener('meh-legacy-ready', onLegacyReady);
 
     // Render Turnstile widgets once API is loaded
     const configuredSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
@@ -347,20 +349,14 @@ export function PageContent({ html }: PageContentProps) {
       return true;
     };
 
-    let tsPoll: number | undefined;
-    if (!renderTurnstileWidgets()) {
-      let attempts = 0;
-      tsPoll = window.setInterval(() => {
-        attempts++;
-        if (renderTurnstileWidgets() || attempts > 30) {
-          if (tsPoll) window.clearInterval(tsPoll);
-        }
-      }, 250);
-    }
+    renderTurnstileWidgets();
+    const onTurnstileReady = () => renderTurnstileWidgets();
+    window.addEventListener('meh-turnstile-ready', onTurnstileReady);
 
     return () => {
       window.clearTimeout(timer);
-      if (tsPoll) window.clearInterval(tsPoll);
+      window.removeEventListener('meh-legacy-ready', onLegacyReady);
+      window.removeEventListener('meh-turnstile-ready', onTurnstileReady);
       root.removeEventListener('click', onLazyClick);
     };
   }, [safeHtml, pathname]);
