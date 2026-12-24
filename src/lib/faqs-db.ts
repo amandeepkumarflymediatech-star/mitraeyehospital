@@ -401,6 +401,15 @@ export async function applyDynamicFaqsToPage(page: PageData): Promise<PageData> 
   const isHome = page.routePath === '/';
   const isFaqsPage = page.routePath === '/faqs/';
 
+  // Per Google FAQ structured-data policy & SEO audit, only emit FAQPage markup on pages
+  // where the FAQ questions visually appear on the page.
+  if (!isHome && !isFaqsPage) {
+    const nonFaqJsonLd = (page.seo.jsonLd || []).filter((j) => j['@type'] !== 'FAQPage');
+    return nonFaqJsonLd.length === (page.seo.jsonLd || []).length
+      ? page
+      : { ...page, seo: { ...page.seo, jsonLd: nonFaqJsonLd } };
+  }
+
   const { items } = await listFaqs({
     onlyActive: true,
     showOnHome: isHome ? true : undefined,
@@ -445,9 +454,7 @@ export async function applyDynamicFaqsToPage(page: PageData): Promise<PageData> 
     content: {
       ...page.content,
       mainHtml: nextHtml,
-      ...(isHome || isFaqsPage
-        ? { faqs: items.map((f) => ({ question: f.question, answer: stripTags(f.answerHtml) })) }
-        : {}),
+      faqs: items.map((f) => ({ question: f.question, answer: stripTags(f.answerHtml) })),
     },
     seo: {
       ...page.seo,

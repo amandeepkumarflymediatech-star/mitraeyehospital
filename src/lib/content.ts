@@ -4,6 +4,7 @@ import type { PageData, PageIndexEntry, PagesIndexFile, SiteConfig } from '@/typ
 import { getDeletedRoutes, getPageFromMysql, listDbPagesMeta } from '@/lib/db';
 import { injectBlogCardsIntoArchiveHtml, paginateBlogArchiveHtml } from '@/lib/blog-template';
 import { applyDynamicFaqsToPage } from '@/lib/faqs-db';
+import { normalizeStructuredDataForPage, normalizeTechnicalHtml } from '@/lib/seo-schema';
 
 const ROOT_DIR = process.cwd();
 
@@ -174,5 +175,13 @@ export async function resolvePageData(
     };
   }
 
-  return applyDynamicFaqsToPage(resolvedPage);
+  const withFaqs = await applyDynamicFaqsToPage(resolvedPage);
+  const withSchemas = normalizeStructuredDataForPage(withFaqs);
+  return {
+    ...withSchemas,
+    content: {
+      ...withSchemas.content,
+      mainHtml: normalizeTechnicalHtml(withSchemas.content.mainHtml, withSchemas),
+    },
+  };
 }

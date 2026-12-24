@@ -78,9 +78,10 @@ export async function buildDynamicSitemapEntries(): Promise<MetadataRoute.Sitema
     const dbMatch = dbMap.get(entry.routePath);
     const priorityNum = full?.sitemap?.priority ? parseFloat(full.sitemap.priority) : undefined;
     const changefreq = full?.sitemap?.changefreq as MetadataRoute.Sitemap[number]['changeFrequency'] | undefined;
-    const lastModified = dbMatch?.updatedAt
-      ? dbMatch.updatedAt.slice(0, 10)
-      : full?.sitemap?.lastmod || undefined;
+    const lastModified =
+      dbMatch?.wasEditedAfterSeed && dbMatch.updatedAt
+        ? dbMatch.updatedAt.slice(0, 10)
+        : full?.sitemap?.lastmod || (dbMatch?.updatedAt ? dbMatch.updatedAt.slice(0, 10) : undefined);
 
     entries.push({
       url: `${base}${entry.routePath}`,

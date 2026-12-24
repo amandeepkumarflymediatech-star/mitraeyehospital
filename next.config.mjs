@@ -64,6 +64,36 @@ const nextConfig = {
         destination: '/:slug/',
         permanent: true,
       },
+      {
+        source: '/how-to-diagnose-myopia/',
+        destination: '/how-to-diagnose-myopia-its-common-symptoms-and-its-treatment/',
+        permanent: true,
+      },
+      {
+        source: '/cataract-surgery-in-jalandhar/',
+        destination: '/service/cataract-surgery/',
+        permanent: true,
+      },
+      {
+        source: '/dry-eye-syndrome-how-to-identify-and-treat-it-effectively/',
+        destination: '/define-the-issue-of-dry-eyes/',
+        permanent: true,
+      },
+      {
+        source: '/frequently-asked-questions-laser-eye-surgery-lasik/',
+        destination: '/service/lasik-surgery/',
+        permanent: true,
+      },
+      {
+        source: '/know-how-safe-it-is-to-get-lasik-surgery-done-after-age-of-40/',
+        destination: '/service/lasik-surgery/',
+        permanent: true,
+      },
+      {
+        source: '/walking-barefoot-on-grass-in-the-morning-improve-eyesight/',
+        destination: '/blog/',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

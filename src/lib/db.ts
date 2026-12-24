@@ -451,6 +451,7 @@ export async function listDbPagesMeta(): Promise<
     wordCount: number;
     ogImage: string | null;
     updatedAt: string;
+    wasEditedAfterSeed?: boolean;
   }>
 > {
   const pool = getMysqlPool();
@@ -465,17 +466,20 @@ export async function listDbPagesMeta(): Promise<
       wordCount: p.content.wordCount,
       ogImage: p.seo.openGraph['og:image'] || null,
       updatedAt: new Date().toISOString(),
+      wasEditedAfterSeed: true,
     }));
   }
 
   try {
     await ensurePagesTable(pool);
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT route_path, decoded_path, category, title, meta_description, word_count, open_graph, updated_at
+      `SELECT route_path, decoded_path, category, title, meta_description, word_count, open_graph, created_at, updated_at
        FROM \`pages\` ORDER BY updated_at DESC`
     );
     return rows.map((r) => {
       const og = parseJsonCol<Record<string, string>>(r.open_graph, {});
+      const createdMs = r.created_at ? new Date(r.created_at).getTime() : 0;
+      const updatedMs = r.updated_at ? new Date(r.updated_at).getTime() : 0;
       return {
         routePath: String(r.route_path),
         decodedPath: String(r.decoded_path),
@@ -485,6 +489,7 @@ export async function listDbPagesMeta(): Promise<
         wordCount: Number(r.word_count || 0),
         ogImage: og['og:image'] || null,
         updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : '',
+        wasEditedAfterSeed: updatedMs - createdMs > 5000,
       };
     });
   } catch {

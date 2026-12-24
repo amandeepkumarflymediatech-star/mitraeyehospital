@@ -34,72 +34,7 @@
     "otherMeta": {
       "google-site-verification": "Rl4HUmvxatrfeFJG8-Afi_mB_wkkELn8DvUpE2_b48g"
     },
-    "jsonLd": [
-      {
-        "@context": "http://schema.org",
-        "@type": "LocalBusiness",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Phagwara",
-          "addressRegion": "Punjab",
-          "streetAddress": "Patel Nagar, Hargobind Nagar, Phagwara, Punjab 144401"
-        },
-        "description": "Find the best eye hospital in Punjab, Phagwara where the top rated trusted Mitra Eye Hospital & Lasik Laser Centre provides all kinds of eye treatments and surgery such as Lasik surgery, Glaucoma, Cataract and all eye operations are done under experienced eye surgeons at an affordable cost Phagwara.",
-        "name": "Mitra Eye Hospital & Lasik Laser Centre",
-        "image": "https://www.mitraeyehospital.com/wp-content/uploads/2021/06/myrta.png",
-        "priceRange": "₹1,000 - ₹80,000",
-        "telephone": "+919501116997"
-      },
-      {
-        "@context": "http://schema.org",
-        "@type": "Product",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "5",
-          "reviewCount": "150"
-        },
-        "description": "Mitra Eye Hospital & Lasik Laser Centre is one of north India’s best eye care hospital which provides all kinds of eye treatments and operation at an affordable cost.",
-        "brand": "Mitra Eye Hospital & Lasik Laser Centre ",
-        "name": "Eye Surgery",
-        "sku": "1",
-        "mpn": "1",
-        "image": "https://www.mitraeyehospital.com/wp-content/uploads/2021/06/myrta.png",
-        "offers": {
-          "@type": "AggregateOffer",
-          "priceCurrency": "INR",
-          "lowPrice": "5000",
-          "highPrice": "200000",
-          "offerCount": "2"
-        },
-        "review": [
-          {
-            "@type": "Review",
-            "author": "Meenu Jain",
-            "datePublished": "2021-06-10",
-            "description": "Very much satisfied and happy after the eye surgery I highly recommend mitra eye hospital for eye related issues... Doctors, staff verry cooperative... Hospital very neat clean and hygienic.. We thank mitra eye hospital for everything.",
-            "reviewRating": {
-              "@type": "Rating",
-              "bestRating": "5",
-              "ratingValue": "1",
-              "worstRating": "1"
-            }
-          },
-          {
-            "@type": "Review",
-            "author": "Prab Sandhu",
-            "datePublished": "2021-06-11",
-            "description": "Very good eye Hospital in phagwara. their doctor and staff so coperative and caring.",
-            "name": "Prab Sandhu",
-            "reviewRating": {
-              "@type": "Rating",
-              "bestRating": "5",
-              "ratingValue": "4",
-              "worstRating": "1"
-            }
-          }
-        ]
-      }
-    ],
+    "jsonLd": [],
     "headings": {
       "h1": [
         "मिस्टर नीरज ने बताया कैसे मित्रा आई हॉस्पिटल ने इलाज कर दिलाया चश्में से छुटकारा"
