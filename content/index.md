@@ -90,13 +90,9 @@ Advanced Robotic Lasers
 
 [Learn More About Us](/about-us/)
 
-No. 1
+Quality Eye Care with NABH Accreditation
 
-Eye Care Hospital in Punjab
-
-+1M+
-
-Happy Patients Treated
+Advanced Eye Care Facilities for Patients
 
 +30+
 
@@ -118,13 +114,9 @@ LPU
 
 Official Tie-up Partner
 
-No. 1
+Quality Eye Care with NABH Accreditation
 
-Eye Care Hospital in Punjab
-
-+1M+
-
-Happy Patients Treated
+Advanced Eye Care Facilities for Patients
 
 +30+
 

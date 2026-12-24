@@ -50,7 +50,7 @@ Founder • MS Ophthalmology, MBBS
 
 Mitra Eye Hospital & Lasik Laser Centre, Phagwara
 
-30+ Years Experience Cataract & Glaucoma +1M Happy Patients
+30+ Years Experience Cataract & Glaucoma Advanced Eye Care Facilities for Patients
 
 [Book Consultation](/#appointment-booking)
 
