@@ -107,7 +107,7 @@ export default async function SiteLayout({
         <style
           dangerouslySetInnerHTML={{
             __html:
-              '.p_relative{position:relative}.p_absolute{position:absolute}.d_block{display:block}.fw_bold{font-weight:700}.fw_medium{font-weight:500}.fw_sbold{font-weight:600}.mr_30{margin-right:30px}.mr_40{margin-right:40px}.ml_30{margin-left:30px}.pr_130{padding-right:130px}.pb_100{padding-bottom:100px}.owl-carousel:not(.owl-loaded){display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory}.owl-carousel:not(.owl-loaded)>*{flex:0 0 auto;max-width:100%}',
+              '.p_relative{position:relative}.p_absolute{position:absolute}.d_block{display:block}.fw_bold{font-weight:700}.fw_medium{font-weight:500}.fw_sbold{font-weight:600}.mr_30{margin-right:30px}.mr_40{margin-right:40px}.ml_30{margin-left:30px}.pr_130{padding-right:130px}.pb_100{padding-bottom:100px}.owl-carousel:not(.owl-loaded){display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory}.owl-carousel:not(.owl-loaded)>*{flex:0 0 auto;max-width:100%}img,video{max-width:100%;height:auto}.blog-rich-body table,.service-details-content table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}@media(max-width:480px){.main-header .logo-box .logo img,.sticky-header .logo-box .logo img{max-width:155px!important;height:auto!important}}',
           }}
         />
         <noscript>

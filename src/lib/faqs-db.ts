@@ -313,46 +313,222 @@ function stripTags(html: string): string {
 }
 
 export function renderFaqTwoColGridHtml(faqs: FaqItem[]): string {
-  const mid = Math.ceil(faqs.length / 2);
-  const left = faqs.slice(0, mid);
-  const right = faqs.slice(mid);
-
-  const renderItem = (f: FaqItem) => `
-    <div class="faq-accordion-item">
-      <button class="faq-btn" type="button" aria-expanded="false">
-        <span>${escapeHtml(f.question)}</span>
-        <span class="faq-icon">+</span>
+  const renderItem = (f: FaqItem, idx: number) => {
+    const isFirst = idx === 0;
+    return `
+    <div class="meh-faq-card${isFirst ? ' is-open' : ''}">
+      <button class="meh-faq-trigger" type="button" aria-expanded="${isFirst ? 'true' : 'false'}">
+        <span class="meh-faq-num">${String(idx + 1).padStart(2, '0')}</span>
+        <span class="meh-faq-q">${escapeHtml(f.question)}</span>
+        <span class="meh-faq-toggle" aria-hidden="true">+</span>
       </button>
-      <div class="faq-body">
-        ${f.answerHtml}
+      <div class="meh-faq-panel">
+        <div class="meh-faq-panel-inner">
+          ${f.answerHtml}
+        </div>
       </div>
     </div>
-  `;
+  `.trim();
+  };
 
   return `
-<section class="faq-section-clean">
+<section class="meh-faq-section" id="faqs">
+  <style>
+    .meh-faq-section {
+      padding: 68px 0;
+      background: linear-gradient(180deg, #F8FAFD 0%, #FFFFFF 100%);
+      border-top: 1px solid #E2E8F0;
+    }
+    .meh-faq-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .meh-faq-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 42px;
+    }
+    .meh-faq-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 163, 196, 0.12);
+      color: #00728A;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .meh-faq-title {
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 800;
+      color: #003B73;
+      line-height: 1.2;
+      margin: 0 0 12px;
+    }
+    .meh-faq-subtitle {
+      color: #475569;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .meh-faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 20px;
+      align-items: start;
+    }
+    .meh-faq-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0, 59, 115, 0.04);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .meh-faq-card:hover {
+      border-color: #93C5FD;
+      box-shadow: 0 8px 22px rgba(0, 59, 115, 0.08);
+    }
+    .meh-faq-card.is-open {
+      border-color: #00A3C4;
+      box-shadow: 0 10px 26px rgba(0, 163, 196, 0.12);
+    }
+    .meh-faq-trigger {
+      width: 100%;
+      background: #FFFFFF;
+      border: 0;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .meh-faq-card.is-open .meh-faq-trigger {
+      background: #F0FAFC;
+    }
+    .meh-faq-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #EFF6FF;
+      color: #003B73;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .meh-faq-card.is-open .meh-faq-num {
+      background: #003B73;
+      color: #FFFFFF;
+    }
+    .meh-faq-q {
+      flex: 1;
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: #091E36;
+      line-height: 1.45;
+    }
+    .meh-faq-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      color: #003B73;
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .meh-faq-card.is-open .meh-faq-toggle {
+      background: #00A3C4;
+      color: #FFFFFF;
+      transform: rotate(45deg);
+    }
+    .meh-faq-panel {
+      display: none;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+    .meh-faq-card.is-open .meh-faq-panel {
+      display: block;
+    }
+    .meh-faq-panel-inner {
+      padding: 14px 18px 16px 60px;
+      color: #475569;
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+    .meh-faq-panel-inner p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.65;
+    }
+    .meh-faq-panel-inner p + p {
+      margin-top: 8px;
+    }
+    .meh-faq-footer-cta {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    @media (max-width: 991px) {
+      .meh-faq-section {
+        padding: 52px 0;
+      }
+      .meh-faq-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+    @media (max-width: 575px) {
+      .meh-faq-section {
+        padding: 42px 0;
+      }
+      .meh-faq-header {
+        margin-bottom: 28px;
+      }
+      .meh-faq-trigger {
+        padding: 14px 14px;
+        gap: 10px;
+      }
+      .meh-faq-q {
+        font-size: 0.93rem;
+      }
+      .meh-faq-panel-inner {
+        padding: 12px 14px 14px;
+      }
+    }
+  </style>
   <div class="auto-container">
-    <div class="text-center mb-5">
-      <span class="text-uppercase fw_bold d-block mb-2" style="color: #00728A; letter-spacing: 1px;">
-        Got Questions?
-      </span>
-      <h2 style="font-size: 2.3rem; font-weight: 800; color: #091E36;">
-        Frequently Asked Questions
-      </h2>
-      <p style="color: #64748B; font-size: 1.05rem;">
-        Get answers to common queries regarding eye treatments, surgical procedures &amp; recovery.
-      </p>
-    </div>
-    <div class="row justify-content-center">
-      <div class="col-lg-12">
-        <div class="row g-4">
-          <div class="col-lg-6 col-md-6 col-12">
-            ${left.map(renderItem).join('\n')}
-          </div>
-          <div class="col-lg-6 col-md-6 col-12">
-            ${right.map(renderItem).join('\n')}
-          </div>
-        </div>
+    <div class="meh-faq-wrap">
+      <div class="meh-faq-header">
+        <span class="meh-faq-eyebrow">Got Questions?</span>
+        <h2 class="meh-faq-title">Frequently Asked Questions</h2>
+        <p class="meh-faq-subtitle">
+          Clear clinical answers about cataract surgery, LASIK, Contoura Vision, retina care, and recovery at Mitra Eye Hospital.
+        </p>
+      </div>
+      <div class="meh-faq-grid">
+        ${faqs.map((f, idx) => renderItem(f, idx)).join('\n')}
+      </div>
+      <div class="meh-faq-footer-cta">
+        <a href="/faqs/" class="theme-btn btn-one">View All Patient FAQs</a>
+        <a href="/book-an-appointment/" class="theme-btn btn-two">Ask Our Eye Specialists</a>
       </div>
     </div>
   </div>

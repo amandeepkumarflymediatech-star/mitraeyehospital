@@ -155,9 +155,29 @@ export function PageContent({ html }: PageContentProps) {
       });
     };
 
-    // Lazy YouTube click handler (set referrerpolicy BEFORE src)
+    // Lazy YouTube click + instant zero-dependency Homepage FAQ accordion click handler
     const onLazyClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
+
+      const faqBtn = target?.closest('.meh-faq-trigger') as HTMLButtonElement | null;
+      if (faqBtn) {
+        const card = faqBtn.closest('.meh-faq-card');
+        if (!card) return;
+        const willOpen = !card.classList.contains('is-open');
+        const grid = card.closest('.meh-faq-grid');
+        if (grid) {
+          grid.querySelectorAll('.meh-faq-card.is-open').forEach((openCard) => {
+            openCard.classList.remove('is-open');
+            openCard.querySelector('.meh-faq-trigger')?.setAttribute('aria-expanded', 'false');
+          });
+        }
+        if (willOpen) {
+          card.classList.add('is-open');
+          faqBtn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+
       const box = target?.closest('.lazy-yt-wrapper') as HTMLElement | null;
       if (!box) return;
       const embedUrl = box.getAttribute('data-embed');
