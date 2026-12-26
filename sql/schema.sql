@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS `pages` (
   `word_count` INT UNSIGNED NOT NULL DEFAULT 0,
   `sitemap_meta` JSON NULL,
   `media_meta` JSON NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_pages_route_path` (`route_path`),

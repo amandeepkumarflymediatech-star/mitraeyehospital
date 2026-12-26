@@ -118,7 +118,7 @@ export async function GET(req: NextRequest) {
     return a.routePath.localeCompare(b.routePath);
   });
 
-  const pageSize = Math.min(50, Math.max(5, Number(req.nextUrl.searchParams.get('pageSize') || 7)));
+  const pageSize = Math.min(50, Math.max(5, Number(req.nextUrl.searchParams.get('pageSize') || 10)));
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const page = Math.min(totalPages, Math.max(1, Number(req.nextUrl.searchParams.get('page') || 1)));
   const start = (page - 1) * pageSize;

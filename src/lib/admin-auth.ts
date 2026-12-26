@@ -5,12 +5,6 @@ import type { NextRequest } from 'next/server';
 export const ADMIN_COOKIE_NAME = 'meh_admin_session';
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
-interface GlobalAuthCache {
-  __ephemeralAdminSecret?: string;
-}
-
-const globalAuthCache = globalThis as unknown as GlobalAuthCache;
-
 function getExpectedUsername(): string {
   return process.env.ADMIN_USERNAME?.trim() || '';
 }
@@ -27,10 +21,10 @@ function getSigningSecret(): string {
   const configured = process.env.ADMIN_AUTH_SECRET?.trim();
   if (configured) return configured;
 
-  if (!globalAuthCache.__ephemeralAdminSecret) {
-    globalAuthCache.__ephemeralAdminSecret = crypto.randomBytes(32).toString('hex');
-  }
-  return globalAuthCache.__ephemeralAdminSecret;
+  // Deterministic server-side secret derived from admin credentials when ADMIN_AUTH_SECRET is omitted,
+  // so session cookies survive Next.js dev HMR reloads and server restarts without unexpected 401s.
+  const seed = `meh-admin-session:${getExpectedUsername()}:${getExpectedPassword()}`;
+  return crypto.createHash('sha256').update(seed).digest('hex');
 }
 
 export function verifyAdminCredentials(username: string, password: string): boolean {

@@ -189,6 +189,7 @@ async function ensurePagesTable(pool: Pool): Promise<void> {
           \`word_count\` INT UNSIGNED NOT NULL DEFAULT 0,
           \`sitemap_meta\` JSON NULL,
           \`media_meta\` JSON NULL,
+          \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
           \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           PRIMARY KEY (\`id\`),
           UNIQUE KEY \`uq_pages_route_path\` (\`route_path\`),
@@ -196,7 +197,20 @@ async function ensurePagesTable(pool: Pool): Promise<void> {
           INDEX \`idx_pages_decoded_path\` (\`decoded_path\`(255))
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
       `)
-      .then(() => undefined)
+      .then(async () => {
+        try {
+          const [cols] = await pool.query<RowDataPacket[]>(
+            "SHOW COLUMNS FROM `pages` LIKE 'created_at'"
+          );
+          if (!cols.length) {
+            await pool.execute(
+              'ALTER TABLE `pages` ADD COLUMN `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `media_meta`'
+            );
+          }
+        } catch (alterErr) {
+          console.warn('[db] Could not ensure pages.created_at column:', alterErr);
+        }
+      })
       .catch((err) => {
         globalCache.__pagesTableReady = undefined;
         throw err;
@@ -483,10 +497,19 @@ export async function listDbPagesMeta(): Promise<
 
     try {
       await ensurePagesTable(pool);
-      const [rows] = await pool.query<RowDataPacket[]>(
-        `SELECT route_path, decoded_path, category, title, meta_description, word_count, open_graph, created_at, updated_at
-         FROM \`pages\` ORDER BY updated_at DESC`
-      );
+      let rows: RowDataPacket[];
+      try {
+        [rows] = await pool.query<RowDataPacket[]>(
+          `SELECT route_path, decoded_path, category, title, meta_description, word_count, open_graph, created_at, updated_at
+           FROM \`pages\` ORDER BY updated_at DESC`
+        );
+      } catch {
+        // Fallback if database user lacks ALTER privilege on legacy tables without created_at
+        [rows] = await pool.query<RowDataPacket[]>(
+          `SELECT route_path, decoded_path, category, title, meta_description, word_count, open_graph, updated_at
+           FROM \`pages\` ORDER BY updated_at DESC`
+        );
+      }
       return rows.map((r) => {
         const og = parseJsonCol<Record<string, string>>(r.open_graph, {});
         const createdMs = r.created_at ? new Date(r.created_at).getTime() : 0;
@@ -500,10 +523,11 @@ export async function listDbPagesMeta(): Promise<
           wordCount: Number(r.word_count || 0),
           ogImage: og['og:image'] || null,
           updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : '',
-          wasEditedAfterSeed: updatedMs - createdMs > 5000,
+          wasEditedAfterSeed: createdMs > 0 ? updatedMs - createdMs > 5000 : false,
         };
       });
-    } catch {
+    } catch (err) {
+      console.error('[db] listDbPagesMeta error:', err);
       return [];
     }
   });

@@ -132,13 +132,18 @@ export async function GET(req: NextRequest) {
   }
 
   items.sort((a, b) => {
-    const aDb = a.source !== 'static' ? 1 : 0;
-    const bDb = b.source !== 'static' ? 1 : 0;
-    if (aDb !== bDb) return bDb - aDb;
+    const aNew = a.source === 'mysql' ? 2 : a.source === 'mysql-override' ? 1 : 0;
+    const bNew = b.source === 'mysql' ? 2 : b.source === 'mysql-override' ? 1 : 0;
+    if (aNew !== bNew) return bNew - aNew;
+    if (aNew > 0 && bNew > 0) {
+      const aTime = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      const bTime = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      if (aTime !== bTime) return bTime - aTime;
+    }
     return a.routePath.localeCompare(b.routePath);
   });
 
-  const pageSize = Math.min(50, Math.max(5, Number(req.nextUrl.searchParams.get('pageSize') || 8)));
+  const pageSize = Math.min(50, Math.max(5, Number(req.nextUrl.searchParams.get('pageSize') || 10)));
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const pageNum = Math.min(totalPages, Math.max(1, Number(req.nextUrl.searchParams.get('page') || 1)));
   const start = (pageNum - 1) * pageSize;
@@ -223,6 +228,12 @@ async function handleSaveOrUpdate(req: NextRequest) {
 
     if (routePath === '/admin/' || routePath.startsWith('/api/')) {
       return NextResponse.json({ success: false, message: 'Reserved route path.' }, { status: 400 });
+    }
+    if ((body.mode === 'new-blog' || body.mode === 'new-seo-page') && routePath === '/') {
+      return NextResponse.json(
+        { success: false, message: 'Please enter a specific URL slug for the new post (cannot overwrite homepage "/").' },
+        { status: 400 }
+      );
     }
 
     const category = (body.category || (body.mode === 'new-seo-page' ? 'primary' : 'blog')).trim();

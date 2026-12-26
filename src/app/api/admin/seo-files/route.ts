@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   ]);
 
   const llmsLines = previewLlms.split('\n');
-  const llmsPageSize = Math.max(10, Math.min(100, Number(req.nextUrl.searchParams.get('llmsPageSize') || 18)));
+  const llmsPageSize = Math.max(10, Math.min(100, Number(req.nextUrl.searchParams.get('llmsPageSize') || 10)));
   const llmsTotalPages = Math.max(1, Math.ceil(llmsLines.length / llmsPageSize));
   const llmsPage = Math.min(llmsTotalPages, Math.max(1, Number(req.nextUrl.searchParams.get('llmsPage') || 1)));
   const start = (llmsPage - 1) * llmsPageSize;

@@ -109,7 +109,7 @@ function slugifyTitle(title: string): string {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return slug ? `/${slug}/` : '/';
+  return slug ? `/${slug}/` : '';
 }
 
 const SECTION_TITLES: Record<NavSection, string> = {
@@ -132,8 +132,6 @@ function PaginationBar({
   totalItems,
   pageSize,
   onPageChange,
-  onPageSizeChange,
-  sizeOptions = [6, 8, 12, 20],
   unitLabel = 'items',
 }: {
   page: number;
@@ -141,8 +139,6 @@ function PaginationBar({
   totalItems: number;
   pageSize: number;
   onPageChange: (nextPage: number) => void;
-  onPageSizeChange?: (nextSize: number) => void;
-  sizeOptions?: number[];
   unitLabel?: string;
 }) {
   const start = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -162,21 +158,6 @@ function PaginationBar({
       </div>
 
       <div className="adm-pagination-controls">
-        {onPageSizeChange && (
-          <select
-            className="adm-select"
-            style={{ width: 92, padding: '5px 8px', fontSize: 12.5 }}
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            aria-label="Items per page"
-          >
-            {sizeOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt} / pg
-              </option>
-            ))}
-          </select>
-        )}
 
         <button
           type="button"
@@ -250,7 +231,7 @@ export function AdminDashboard({
   // Pages & Blogs state (paginated)
   const [query, setQuery] = useState('');
   const [pagesPage, setPagesPage] = useState(1);
-  const [pagesPageSize, setPagesPageSize] = useState(7);
+  const pagesPageSize = 10;
   const [pagesTotalPages, setPagesTotalPages] = useState(1);
   const [pages, setPages] = useState<PageListItem[]>([]);
   const [pagesTotal, setPagesTotal] = useState(0);
@@ -328,7 +309,7 @@ export function AdminDashboard({
   const [previewRobots, setPreviewRobots] = useState('');
   const [previewLlmsPage, setPreviewLlmsPage] = useState('');
   const [llmsPage, setLlmsPage] = useState(1);
-  const [llmsPageSize, setLlmsPageSize] = useState(14);
+  const llmsPageSize = 10;
   const [llmsTotalLines, setLlmsTotalLines] = useState(0);
   const [llmsTotalPages, setLlmsTotalPages] = useState(1);
   const [savingSeoFiles, setSavingSeoFiles] = useState(false);
@@ -337,7 +318,7 @@ export function AdminDashboard({
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
   const [inquiriesTotal, setInquiriesTotal] = useState(0);
   const [inquiriesPage, setInquiriesPage] = useState(1);
-  const [inquiriesPageSize, setInquiriesPageSize] = useState(6);
+  const inquiriesPageSize = 10;
   const [inquiriesTotalPages, setInquiriesTotalPages] = useState(1);
   const [inquiriesLoading, setInquiriesLoading] = useState(false);
   const [inquiryTypeFilter, setInquiryTypeFilter] = useState<'all' | 'booking' | 'contact'>('all');
@@ -346,7 +327,7 @@ export function AdminDashboard({
   // SEO Manager state (/api/admin/seo)
   const [seoQuery, setSeoQuery] = useState('');
   const [seoPage, setSeoPage] = useState(1);
-  const [seoPageSize, setSeoPageSize] = useState(7);
+  const seoPageSize = 10;
   const [seoTotal, setSeoTotal] = useState(0);
   const [seoTotalPages, setSeoTotalPages] = useState(1);
   const [seoItems, setSeoItems] = useState<SeoListItem[]>([]);
@@ -355,7 +336,7 @@ export function AdminDashboard({
   // Dynamic FAQs state (/api/admin/faqs)
   const [faqQuery, setFaqQuery] = useState('');
   const [faqPage, setFaqPage] = useState(1);
-  const [faqPageSize, setFaqPageSize] = useState(6);
+  const faqPageSize = 10;
   const [faqTotal, setFaqTotal] = useState(0);
   const [faqTotalPages, setFaqTotalPages] = useState(1);
   const [faqItems, setFaqItems] = useState<FaqAdminItem[]>([]);
@@ -656,7 +637,11 @@ export function AdminDashboard({
   const openReadPage = async (routePath: string) => {
     setViewLoading(true);
     try {
-      const res = await fetch(`/api/admin/pages?routePath=${encodeURIComponent(routePath)}`);
+      const res = await fetch(`/api/admin/pages/?routePath=${encodeURIComponent(routePath)}`);
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (!res.ok || !data.success) {
         showToast('err', data.message || 'Failed to load page details.');
@@ -672,7 +657,11 @@ export function AdminDashboard({
     routePath: string,
     initialTab: 'content' | 'seo' | 'schema' = 'content'
   ) => {
-    const res = await fetch(`/api/admin/pages?routePath=${encodeURIComponent(routePath)}`);
+    const res = await fetch(`/api/admin/pages/?routePath=${encodeURIComponent(routePath)}`);
+    if (res.status === 401) {
+      setAuthenticated(false);
+      return;
+    }
     const data = await res.json();
     if (!res.ok || !data.success) {
       showToast('err', data.message || 'Failed to load page data.');
@@ -738,6 +727,8 @@ export function AdminDashboard({
         ogImage: targetField === 'og' ? data.url : prev.ogImage || data.url,
       }));
       setEditorNotice(`Uploaded local image: ${data.url}`);
+    } catch (err) {
+      setEditorError(err instanceof Error ? err.message : 'Image upload failed.');
     } finally {
       setUploadingImg(false);
     }
@@ -771,7 +762,7 @@ export function AdminDashboard({
 
     setSavingPage(true);
     try {
-      const res = await fetch('/api/admin/pages', {
+      const res = await fetch('/api/admin/pages/', {
         method: editorMode === 'edit-page' ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -781,15 +772,28 @@ export function AdminDashboard({
           ...formState,
         }),
       });
-      const data = await res.json();
+      if (res.status === 401) {
+        setEditorOpen(false);
+        setAuthenticated(false);
+        return;
+      }
+      const rawText = await res.text();
+      let data: { success?: boolean; message?: string } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = { success: false, message: rawText.slice(0, 200) || `HTTP ${res.status}` };
+      }
       if (!res.ok || !data.success) {
-        setEditorError(data.message || 'Failed to save page.');
+        setEditorError(data.message || `Failed to save page (HTTP ${res.status}).`);
         return;
       }
       showToast('ok', data.message || 'Saved successfully!');
       setEditorOpen(false);
-      fetchPages();
-      fetchSeoList();
+      await fetchPages();
+      await fetchSeoList();
+    } catch (err) {
+      setEditorError(err instanceof Error ? err.message : 'Network error while saving page.');
     } finally {
       setSavingPage(false);
     }
@@ -797,9 +801,13 @@ export function AdminDashboard({
 
   const handleDeleteOverride = async (routePath: string) => {
     if (!confirm(`Delete MySQL entry / override for ${routePath}?`)) return;
-    const res = await fetch(`/api/admin/pages?routePath=${encodeURIComponent(routePath)}`, {
+    const res = await fetch(`/api/admin/pages/?routePath=${encodeURIComponent(routePath)}`, {
       method: 'DELETE',
     });
+    if (res.status === 401) {
+      setAuthenticated(false);
+      return;
+    }
     const data = await res.json();
     if (res.ok && data.success) {
       showToast('ok', data.message);
@@ -850,11 +858,16 @@ export function AdminDashboard({
     setFaqSaving(true);
     try {
       const isEdit = faqForm.id > 0;
-      const res = await fetch('/api/admin/faqs', {
+      const res = await fetch('/api/admin/faqs/', {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(faqForm),
       });
+      if (res.status === 401) {
+        setFaqModalOpen(false);
+        setAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (!res.ok || !data.success) {
         setFaqError(data.message || 'Failed to save FAQ.');
@@ -870,7 +883,11 @@ export function AdminDashboard({
 
   const handleDeleteFaq = async (id: number) => {
     if (!confirm(`Delete FAQ #${id}?`)) return;
-    const res = await fetch(`/api/admin/faqs?id=${id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/admin/faqs/?id=${id}`, { method: 'DELETE' });
+    if (res.status === 401) {
+      setAuthenticated(false);
+      return;
+    }
     const data = await res.json();
     if (res.ok && data.success) {
       showToast('ok', data.message);
@@ -884,7 +901,7 @@ export function AdminDashboard({
     e.preventDefault();
     setSavingScripts(true);
     try {
-      const res = await fetch('/api/admin/scripts', {
+      const res = await fetch('/api/admin/scripts/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ headerScripts, footerScripts }),
@@ -905,7 +922,7 @@ export function AdminDashboard({
     e.preventDefault();
     setSavingSettings(true);
     try {
-      const res = await fetch('/api/admin/settings', {
+      const res = await fetch('/api/admin/settings/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(siteSettings),
@@ -931,7 +948,7 @@ export function AdminDashboard({
         .map((line) => line.trim())
         .filter(Boolean);
 
-      const res = await fetch('/api/admin/seo-files', {
+      const res = await fetch('/api/admin/seo-files/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -953,7 +970,7 @@ export function AdminDashboard({
   };
 
   const handleInquiryStatusChange = async (id: number, status: InquiryItem['status']) => {
-    const res = await fetch('/api/admin/inquiries', {
+    const res = await fetch('/api/admin/inquiries/', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, status }),
@@ -964,8 +981,8 @@ export function AdminDashboard({
     }
   };
 
-  // Overview recent leads pagination (3 items per page)
-  const overviewPageSize = 3;
+  // Overview recent leads pagination (10 items per page)
+  const overviewPageSize = 10;
   const overviewTotalPages = Math.max(1, Math.ceil(inquiries.length / overviewPageSize));
   const overviewItems = useMemo(() => {
     const start = (overviewPage - 1) * overviewPageSize;
@@ -983,15 +1000,7 @@ export function AdminDashboard({
             </div>
           </div>
 
-          {!adminConfigured && (
-            <div
-              className="adm-toast err"
-              style={{ background: '#FEF3C7', color: '#92400E', borderColor: '#F59E0B', fontSize: 12 }}
-            >
-              Admin credentials are not configured. Set <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code>, and{' '}
-              <code>ADMIN_AUTH_SECRET</code> in <code>.env.local</code>.
-            </div>
-          )}
+        
 
           {loginError && <div className="adm-toast err">{loginError}</div>}
 
@@ -1461,11 +1470,6 @@ export function AdminDashboard({
                     totalItems={pagesTotal}
                     pageSize={pagesPageSize}
                     onPageChange={setPagesPage}
-                    onPageSizeChange={(sz) => {
-                      setPagesPageSize(sz);
-                      setPagesPage(1);
-                    }}
-                    sizeOptions={[5, 7, 10, 15]}
                     unitLabel="pages"
                   />
                 </>
@@ -1602,11 +1606,6 @@ export function AdminDashboard({
                     totalItems={seoTotal}
                     pageSize={seoPageSize}
                     onPageChange={setSeoPage}
-                    onPageSizeChange={(sz) => {
-                      setSeoPageSize(sz);
-                      setSeoPage(1);
-                    }}
-                    sizeOptions={[5, 7, 10, 15]}
                     unitLabel="SEO entries"
                   />
                 </>
@@ -1724,11 +1723,6 @@ export function AdminDashboard({
                     totalItems={faqTotal}
                     pageSize={faqPageSize}
                     onPageChange={setFaqPage}
-                    onPageSizeChange={(sz) => {
-                      setFaqPageSize(sz);
-                      setFaqPage(1);
-                    }}
-                    sizeOptions={[4, 6, 10, 15]}
                     unitLabel="FAQs"
                   />
                 </>
@@ -2082,11 +2076,6 @@ export function AdminDashboard({
                     totalItems={llmsTotalLines}
                     pageSize={llmsPageSize}
                     onPageChange={setLlmsPage}
-                    onPageSizeChange={(sz) => {
-                      setLlmsPageSize(sz);
-                      setLlmsPage(1);
-                    }}
-                    sizeOptions={[10, 14, 20, 30]}
                     unitLabel="lines"
                   />
                 </>
@@ -2241,11 +2230,6 @@ export function AdminDashboard({
                     totalItems={inquiriesTotal}
                     pageSize={inquiriesPageSize}
                     onPageChange={setInquiriesPage}
-                    onPageSizeChange={(sz) => {
-                      setInquiriesPageSize(sz);
-                      setInquiriesPage(1);
-                    }}
-                    sizeOptions={[6, 10, 20]}
                     unitLabel="leads"
                   />
                 </>
@@ -2400,14 +2384,15 @@ export function AdminDashboard({
                           value={formState.title}
                           onChange={(e) => {
                             const nextTitle = e.target.value;
+                            const autoSlug = slugifyTitle(nextTitle);
                             setFormState((prev) => ({
                               ...prev,
                               title: nextTitle,
                               routePath:
-                                editorMode !== 'edit-page' && !slugLocked
+                                editorMode !== 'edit-page' && !slugLocked && autoSlug
                                   ? prev.category === 'service'
-                                    ? `/service${slugifyTitle(nextTitle)}`
-                                    : slugifyTitle(nextTitle)
+                                    ? `/service${autoSlug}`
+                                    : autoSlug
                                   : prev.routePath,
                               h1: editorMode !== 'edit-page' && !prev.h1 ? nextTitle : prev.h1,
                             }));
@@ -2429,7 +2414,7 @@ export function AdminDashboard({
                                     style={{ padding: '2px 8px', fontSize: 11.5 }}
                                     onClick={() => {
                                       const suggested = slugifyTitle(formState.title);
-                                      if (suggested && suggested !== '/') {
+                                      if (suggested) {
                                         setFormState((prev) => ({
                                           ...prev,
                                           routePath:
