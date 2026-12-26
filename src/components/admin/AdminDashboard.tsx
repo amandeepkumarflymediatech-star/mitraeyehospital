@@ -5,6 +5,14 @@ import dynamic from 'next/dynamic';
 import type { PageData } from '@/types/site';
 import type { EditableSiteSettings } from '@/lib/db';
 import { extractEditableBlogFields } from '@/lib/blog-parser';
+import {
+  swalConfirmDelete,
+  swalError,
+  swalReadFaq,
+  swalReadPage,
+  swalSuccess,
+  swalToast,
+} from '@/lib/admin-swal';
 
 const BlogCkEditor = dynamic(() => import('@/components/admin/BlogCkEditor'), {
   ssr: false,
@@ -223,7 +231,6 @@ export function AdminDashboard({
 
   const [section, setSection] = useState<NavSection>('overview');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Overview recent leads pagination
   const [overviewPage, setOverviewPage] = useState(1);
@@ -251,10 +258,6 @@ export function AdminDashboard({
   const [editSlugUnlocked, setEditSlugUnlocked] = useState(false);
   const [savingPage, setSavingPage] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
-
-  // Read / View modal state
-  const [viewPage, setViewPage] = useState<PageData | null>(null);
-  const [viewLoading, setViewLoading] = useState(false);
 
   const [formState, setFormState] = useState({
     routePath: '/',
@@ -356,8 +359,7 @@ export function AdminDashboard({
   });
 
   const showToast = (type: 'ok' | 'err', text: string) => {
-    setToast({ type, text });
-    setTimeout(() => setToast(null), 5000);
+    void swalToast(type === 'ok' ? 'success' : 'error', text);
   };
 
   const activeCategoryParam = useMemo(() => {
@@ -550,18 +552,21 @@ export function AdminDashboard({
       const data = await res.json();
       if (!res.ok || !data.success) {
         setLoginError(data.message || 'Invalid credentials');
+        void swalError('Login Failed', data.message || 'Invalid credentials');
         return;
       }
       setAuthenticated(true);
       setPassword('');
+      void swalToast('success', 'Signed in to Mitra Eye Hospital Admin');
     } finally {
       setLoginLoading(false);
     }
   };
 
   const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' });
+    await fetch('/api/admin/logout/', { method: 'POST' });
     setAuthenticated(false);
+    void swalToast('info', 'Signed out');
   };
 
   const openNewBlogEditor = () => {
@@ -635,7 +640,6 @@ export function AdminDashboard({
   };
 
   const openReadPage = async (routePath: string) => {
-    setViewLoading(true);
     try {
       const res = await fetch(`/api/admin/pages/?routePath=${encodeURIComponent(routePath)}`);
       if (res.status === 401) {
@@ -644,12 +648,25 @@ export function AdminDashboard({
       }
       const data = await res.json();
       if (!res.ok || !data.success) {
-        showToast('err', data.message || 'Failed to load page details.');
+        void swalError('Load Failed', data.message || 'Failed to load page details.');
         return;
       }
-      setViewPage(data.page as PageData);
-    } finally {
-      setViewLoading(false);
+      const loadedPage = data.page as PageData;
+      const action = await swalReadPage(loadedPage);
+      if (action === 'edit') {
+        void openEditPage(loadedPage.routePath);
+      } else if (action === 'live') {
+        window.open(loadedPage.routePath, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err) {
+      void swalError('Error', err instanceof Error ? err.message : 'Failed to load page details.');
+    }
+  };
+
+  const openReadFaq = async (faq: FaqAdminItem) => {
+    const action = await swalReadFaq(faq);
+    if (action === 'edit') {
+      openEditFaqModal(faq);
     }
   };
 
@@ -719,6 +736,7 @@ export function AdminDashboard({
       const data = await res.json();
       if (!res.ok || !data.success) {
         setEditorError(data.message || 'Image upload failed');
+        void swalError('Upload Failed', data.message || 'Image upload failed');
         return;
       }
       setFormState((prev) => ({
@@ -727,8 +745,11 @@ export function AdminDashboard({
         ogImage: targetField === 'og' ? data.url : prev.ogImage || data.url,
       }));
       setEditorNotice(`Uploaded local image: ${data.url}`);
+      void swalToast('success', 'Image uploaded locally');
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : 'Image upload failed.');
+      const msg = err instanceof Error ? err.message : 'Image upload failed.';
+      setEditorError(msg);
+      void swalError('Upload Error', msg);
     } finally {
       setUploadingImg(false);
     }
@@ -742,21 +763,25 @@ export function AdminDashboard({
     if (!formState.title.trim()) {
       setEditorTab('content');
       setEditorError('Page / SEO Title is required.');
+      void swalError('Validation Error', 'Page / SEO Title is required.');
       return;
     }
     if (!formState.routePath.trim()) {
       setEditorTab('content');
       setEditorError('URL Slug / Route Path is required (e.g. /my-new-page/).');
+      void swalError('Validation Error', 'URL Slug / Route Path is required.');
       return;
     }
     if (editorMode === 'edit-page' && !useBlogTemplate && !formState.mainHtml.trim()) {
       setEditorTab('content');
       setEditorError('Page Main HTML cannot be empty.');
+      void swalError('Validation Error', 'Page Main HTML cannot be empty.');
       return;
     }
     if ((editorMode !== 'edit-page' || useBlogTemplate) && !formState.bodyHtml.trim()) {
       setEditorTab('content');
       setEditorError('Article / Page body content is required.');
+      void swalError('Validation Error', 'Article / Page body content is required.');
       return;
     }
 
@@ -775,6 +800,7 @@ export function AdminDashboard({
       if (res.status === 401) {
         setEditorOpen(false);
         setAuthenticated(false);
+        void swalError('Session Expired', 'Please log in again to save changes.');
         return;
       }
       const rawText = await res.text();
@@ -785,36 +811,53 @@ export function AdminDashboard({
         data = { success: false, message: rawText.slice(0, 200) || `HTTP ${res.status}` };
       }
       if (!res.ok || !data.success) {
-        setEditorError(data.message || `Failed to save page (HTTP ${res.status}).`);
+        const msg = data.message || `Failed to save page (HTTP ${res.status}).`;
+        setEditorError(msg);
+        void swalError('Save Failed', msg);
         return;
       }
-      showToast('ok', data.message || 'Saved successfully!');
       setEditorOpen(false);
       await fetchPages();
       await fetchSeoList();
+      void swalSuccess(
+        editorMode === 'edit-page' ? 'Updated Successfully' : 'Created & Published',
+        data.message || 'Saved successfully!'
+      );
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : 'Network error while saving page.');
+      const msg = err instanceof Error ? err.message : 'Network error while saving page.';
+      setEditorError(msg);
+      void swalError('Save Error', msg);
     } finally {
       setSavingPage(false);
     }
   };
 
   const handleDeleteOverride = async (routePath: string) => {
-    if (!confirm(`Delete MySQL entry / override for ${routePath}?`)) return;
-    const res = await fetch(`/api/admin/pages/?routePath=${encodeURIComponent(routePath)}`, {
-      method: 'DELETE',
+    const confirmed = await swalConfirmDelete({
+      title: 'Delete Page / SEO Entry?',
+      text: `Are you sure you want to delete ${routePath} from MySQL and hide it from the site?`,
+      confirmButtonText: 'Yes, Delete',
     });
-    if (res.status === 401) {
-      setAuthenticated(false);
-      return;
-    }
-    const data = await res.json();
-    if (res.ok && data.success) {
-      showToast('ok', data.message);
-      fetchPages();
-      fetchSeoList();
-    } else {
-      showToast('err', data.message || 'Delete failed.');
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch(`/api/admin/pages/?routePath=${encodeURIComponent(routePath)}`, {
+        method: 'DELETE',
+      });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.success) {
+        await fetchPages();
+        await fetchSeoList();
+        void swalSuccess('Deleted Successfully', data.message);
+      } else {
+        void swalError('Delete Failed', data.message || 'Delete failed.');
+      }
+    } catch (err) {
+      void swalError('Delete Error', err instanceof Error ? err.message : 'Delete failed.');
     }
   };
 
@@ -853,6 +896,7 @@ export function AdminDashboard({
     setFaqError('');
     if (!faqForm.question.trim() || !faqForm.answerHtml.trim()) {
       setFaqError('Both FAQ question and answer are required.');
+      void swalError('Validation Error', 'Both FAQ question and answer are required.');
       return;
     }
     setFaqSaving(true);
@@ -866,34 +910,51 @@ export function AdminDashboard({
       if (res.status === 401) {
         setFaqModalOpen(false);
         setAuthenticated(false);
+        void swalError('Session Expired', 'Please sign in again.');
         return;
       }
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setFaqError(data.message || 'Failed to save FAQ.');
+        const msg = data.message || 'Failed to save FAQ.';
+        setFaqError(msg);
+        void swalError('FAQ Save Failed', msg);
         return;
       }
-      showToast('ok', data.message || 'FAQ saved!');
       setFaqModalOpen(false);
-      fetchFaqsList();
+      await fetchFaqsList();
+      void swalSuccess(isEdit ? 'FAQ Updated' : 'FAQ Created', data.message || 'FAQ saved!');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to save FAQ.';
+      setFaqError(msg);
+      void swalError('FAQ Error', msg);
     } finally {
       setFaqSaving(false);
     }
   };
 
   const handleDeleteFaq = async (id: number) => {
-    if (!confirm(`Delete FAQ #${id}?`)) return;
-    const res = await fetch(`/api/admin/faqs/?id=${id}`, { method: 'DELETE' });
-    if (res.status === 401) {
-      setAuthenticated(false);
-      return;
-    }
-    const data = await res.json();
-    if (res.ok && data.success) {
-      showToast('ok', data.message);
-      fetchFaqsList();
-    } else {
-      showToast('err', data.message || 'Delete failed.');
+    const confirmed = await swalConfirmDelete({
+      title: `Delete FAQ #${id}?`,
+      text: 'This FAQ will be permanently removed from MySQL, Home (/), and /faqs/.',
+      confirmButtonText: 'Yes, Delete FAQ',
+    });
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch(`/api/admin/faqs/?id=${id}`, { method: 'DELETE' });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.success) {
+        await fetchFaqsList();
+        void swalSuccess('FAQ Deleted', data.message);
+      } else {
+        void swalError('Delete Failed', data.message || 'Delete failed.');
+      }
+    } catch (err) {
+      void swalError('Delete Error', err instanceof Error ? err.message : 'Delete failed.');
     }
   };
 
@@ -906,13 +967,17 @@ export function AdminDashboard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ headerScripts, footerScripts }),
       });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (!res.ok || !data.success) {
-        showToast('err', data.message || 'Failed to save global scripts.');
+        void swalError('Save Failed', data.message || 'Failed to save global scripts.');
         return;
       }
       setScriptsUpdatedAt(data.updatedAt);
-      showToast('ok', data.message || 'Global scripts saved!');
+      void swalSuccess('Scripts Saved', data.message || 'Global scripts saved!');
     } finally {
       setSavingScripts(false);
     }
@@ -927,13 +992,17 @@ export function AdminDashboard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(siteSettings),
       });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (!res.ok || !data.success) {
-        showToast('err', data.message || 'Failed to save site settings.');
+        void swalError('Save Failed', data.message || 'Failed to save site settings.');
         return;
       }
       if (data.settings) setSiteSettings(data.settings);
-      showToast('ok', data.message || 'Site settings saved and applied to header & footer!');
+      void swalSuccess('Settings Saved', data.message || 'Site settings saved and applied to header & footer!');
     } finally {
       setSavingSettings(false);
     }
@@ -957,13 +1026,17 @@ export function AdminDashboard({
           sitemapExcludedRoutes,
         }),
       });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (!res.ok || !data.success) {
-        showToast('err', data.message || 'Failed to save SEO files settings.');
+        void swalError('Save Failed', data.message || 'Failed to save SEO files settings.');
         return;
       }
       await fetchSeoFiles();
-      showToast('ok', data.message || 'Sitemap, Robots & LLMs.txt settings saved!');
+      void swalSuccess('SEO Files Updated', data.message || 'Sitemap, Robots & LLMs.txt settings saved!');
     } finally {
       setSavingSeoFiles(false);
     }
@@ -1204,7 +1277,6 @@ export function AdminDashboard({
         </header>
 
         <main className="adm-content">
-          {toast && <div className={`adm-toast ${toast.type}`}>{toast.text}</div>}
 
           {/* OVERVIEW DASHBOARD */}
           {section === 'overview' && (
@@ -1348,11 +1420,11 @@ export function AdminDashboard({
                     <table className="adm-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '36%' }}>Title &amp; Meta Description</th>
-                          <th style={{ width: '26%' }}>Route</th>
-                          <th style={{ width: '11%' }}>Category</th>
+                          <th style={{ width: '34%' }}>Title &amp; Meta Description</th>
+                          <th style={{ width: '25%' }}>Route</th>
+                          <th style={{ width: '10%' }}>Category</th>
                           <th style={{ width: '10%' }}>Source</th>
-                          <th style={{ width: '17%', textAlign: 'right' }}>Actions</th>
+                          <th style={{ width: '21%', textAlign: 'right' }}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1383,32 +1455,32 @@ export function AdminDashboard({
                                 {item.source}
                               </span>
                             </td>
-                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                              <button
-                                type="button"
-                                onClick={() => openReadPage(item.routePath)}
-                                className="adm-btn adm-btn-secondary adm-btn-sm"
-                              >
-                                View
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openEditPage(item.routePath)}
-                                className="adm-btn adm-btn-secondary adm-btn-sm"
-                                style={{ marginLeft: 5 }}
-                              >
-                                Edit
-                              </button>
-                              {item.routePath !== '/' && item.routePath !== '/blog/' && (
+                            <td style={{ textAlign: 'right' }}>
+                              <div className="adm-actions-group">
                                 <button
                                   type="button"
-                                  onClick={() => handleDeleteOverride(item.routePath)}
-                                  className="adm-btn adm-btn-danger adm-btn-sm"
-                                  style={{ marginLeft: 5 }}
+                                  onClick={() => openReadPage(item.routePath)}
+                                  className="adm-btn adm-btn-secondary adm-btn-sm"
                                 >
-                                  Delete
+                                  View
                                 </button>
-                              )}
+                                <button
+                                  type="button"
+                                  onClick={() => openEditPage(item.routePath)}
+                                  className="adm-btn adm-btn-secondary adm-btn-sm"
+                                >
+                                  Edit
+                                </button>
+                                {item.routePath !== '/' && item.routePath !== '/blog/' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteOverride(item.routePath)}
+                                    className="adm-btn adm-btn-danger adm-btn-sm"
+                                  >
+                                    Delete
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -1507,11 +1579,11 @@ export function AdminDashboard({
                     <table className="adm-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '32%' }}>SEO Title</th>
-                          <th style={{ width: '32%' }}>Meta Description</th>
-                          <th style={{ width: '16%' }}>Route</th>
+                          <th style={{ width: '28%' }}>SEO Title</th>
+                          <th style={{ width: '29%' }}>Meta Description</th>
+                          <th style={{ width: '15%' }}>Route</th>
                           <th style={{ width: '7%' }}>Source</th>
-                          <th style={{ width: '13%', textAlign: 'right' }}>Actions</th>
+                          <th style={{ width: '21%', textAlign: 'right' }}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1537,32 +1609,32 @@ export function AdminDashboard({
                                 {item.source}
                               </span>
                             </td>
-                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                              <button
-                                type="button"
-                                onClick={() => openReadPage(item.routePath)}
-                                className="adm-btn adm-btn-secondary adm-btn-sm"
-                              >
-                                View
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openEditPage(item.routePath, 'seo')}
-                                className="adm-btn adm-btn-secondary adm-btn-sm"
-                                style={{ marginLeft: 5 }}
-                              >
-                                Edit
-                              </button>
-                              {item.routePath !== '/' && item.routePath !== '/blog/' && (
+                            <td style={{ textAlign: 'right' }}>
+                              <div className="adm-actions-group">
                                 <button
                                   type="button"
-                                  onClick={() => handleDeleteOverride(item.routePath)}
-                                  className="adm-btn adm-btn-danger adm-btn-sm"
-                                  style={{ marginLeft: 5 }}
+                                  onClick={() => openReadPage(item.routePath)}
+                                  className="adm-btn adm-btn-secondary adm-btn-sm"
                                 >
-                                  Delete
+                                  View
                                 </button>
-                              )}
+                                <button
+                                  type="button"
+                                  onClick={() => openEditPage(item.routePath, 'seo')}
+                                  className="adm-btn adm-btn-secondary adm-btn-sm"
+                                >
+                                  Edit
+                                </button>
+                                {item.routePath !== '/' && item.routePath !== '/blog/' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteOverride(item.routePath)}
+                                    className="adm-btn adm-btn-danger adm-btn-sm"
+                                  >
+                                    Delete
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -1644,9 +1716,9 @@ export function AdminDashboard({
                       <thead>
                         <tr>
                           <th style={{ width: '8%' }}>Order</th>
-                          <th style={{ width: '48%' }}>Question &amp; Answer</th>
+                          <th style={{ width: '46%' }}>Question &amp; Answer</th>
                           <th style={{ width: '24%' }}>Visibility</th>
-                          <th style={{ width: '20%', textAlign: 'right' }}>Actions</th>
+                          <th style={{ width: '22%', textAlign: 'right' }}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1668,22 +1740,30 @@ export function AdminDashboard({
                                 {f.showOnFaqsPage && <span className="adm-badge adm-badge-blue">/faqs/</span>}
                               </div>
                             </td>
-                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                              <button
-                                type="button"
-                                onClick={() => openEditFaqModal(f)}
-                                className="adm-btn adm-btn-secondary adm-btn-sm"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteFaq(f.id)}
-                                className="adm-btn adm-btn-danger adm-btn-sm"
-                                style={{ marginLeft: 6 }}
-                              >
-                                Delete
-                              </button>
+                            <td style={{ textAlign: 'right' }}>
+                              <div className="adm-actions-group">
+                                <button
+                                  type="button"
+                                  onClick={() => openReadFaq(f)}
+                                  className="adm-btn adm-btn-secondary adm-btn-sm"
+                                >
+                                  View
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openEditFaqModal(f)}
+                                  className="adm-btn adm-btn-secondary adm-btn-sm"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteFaq(f.id)}
+                                  className="adm-btn adm-btn-danger adm-btn-sm"
+                                >
+                                  Delete
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -1705,7 +1785,10 @@ export function AdminDashboard({
                           </div>
                         </div>
                         <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{f.question}</div>
-                        <div style={{ display: 'flex', gap: 8 }}>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          <button type="button" onClick={() => openReadFaq(f)} className="adm-btn adm-btn-secondary adm-btn-sm">
+                            View
+                          </button>
                           <button type="button" onClick={() => openEditFaqModal(f)} className="adm-btn adm-btn-secondary adm-btn-sm">
                             Edit
                           </button>
@@ -2238,94 +2321,6 @@ export function AdminDashboard({
           )}
         </main>
       </div>
-
-      {/* READ / VIEW PAGE DETAILS MODAL */}
-      {(viewPage || viewLoading) && (
-        <div className="adm-modal-overlay">
-          <div className="adm-modal">
-            <div className="adm-modal-header">
-              <h2 style={{ margin: 0, fontSize: 17, color: '#0A2540' }}>
-                {viewLoading ? 'Loading Page Details...' : `Read Page & SEO: ${viewPage?.routePath}`}
-              </h2>
-              <button type="button" onClick={() => setViewPage(null)} className="adm-btn adm-btn-secondary adm-btn-sm">
-                Close ✕
-              </button>
-            </div>
-            {viewPage && (
-              <>
-                <div className="adm-modal-body">
-                  <div className="adm-form-grid" style={{ marginBottom: 14 }}>
-                    <div className="adm-card" style={{ padding: 12 }}>
-                      <div className="adm-kpi-label">SEO Title</div>
-                      <div style={{ fontWeight: 700, fontSize: 14, marginTop: 4 }}>{viewPage.seo.title}</div>
-                    </div>
-                    <div className="adm-card" style={{ padding: 12 }}>
-                      <div className="adm-kpi-label">Route &amp; Category</div>
-                      <div className="adm-mono" style={{ marginTop: 4 }}>
-                        {viewPage.decodedPath} ({viewPage.category})
-                      </div>
-                    </div>
-                    <div className="adm-card" style={{ padding: 12, gridColumn: '1 / -1' }}>
-                      <div className="adm-kpi-label">Meta Description</div>
-                      <div style={{ fontSize: 13.5, marginTop: 4 }}>
-                        {viewPage.seo.metaDescription || <em>None</em>}
-                      </div>
-                    </div>
-                    <div className="adm-card" style={{ padding: 12 }}>
-                      <div className="adm-kpi-label">Canonical URL</div>
-                      <div className="adm-mono" style={{ fontSize: 12, marginTop: 4, overflowWrap: 'anywhere' }}>
-                        {viewPage.seo.canonical}
-                      </div>
-                    </div>
-                    <div className="adm-card" style={{ padding: 12 }}>
-                      <div className="adm-kpi-label">Open Graph &amp; Stats</div>
-                      <div style={{ fontSize: 12.5, marginTop: 4 }}>
-                        Words: {viewPage.content.wordCount} • Schemas: {viewPage.seo.jsonLd?.length || 0}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="adm-label">Content Excerpt</div>
-                  <div
-                    style={{
-                      background: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
-                      borderRadius: 10,
-                      padding: 12,
-                      fontSize: 13.5,
-                      color: '#334155',
-                    }}
-                  >
-                    {viewPage.content.plainText.slice(0, 650)}
-                    {viewPage.content.plainText.length > 650 ? '...' : ''}
-                  </div>
-                </div>
-                <div className="adm-modal-footer">
-                  <a
-                    href={viewPage.routePath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="adm-btn adm-btn-secondary"
-                  >
-                    Open Live ↗
-                  </a>
-                  <button
-                    type="button"
-                    className="adm-btn adm-btn-primary"
-                    onClick={() => {
-                      const rp = viewPage.routePath;
-                      setViewPage(null);
-                      openEditPage(rp);
-                    }}
-                  >
-                    Edit SEO &amp; Content
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* TABBED BLOG / SEO EDITOR MODAL (NO LONG SCROLL) */}
       {editorOpen && (

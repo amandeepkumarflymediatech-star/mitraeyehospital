@@ -451,6 +451,28 @@ body {
   border-color: #fecaca;
 }
 
+.adm-btn-danger:hover {
+  background: #fee2e2;
+}
+
+.adm-btn-danger-solid {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.adm-btn-danger-solid:hover {
+  background: #b91c1c;
+}
+
+.adm-actions-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
 .adm-btn-sm {
   padding: 6px 11px;
   font-size: 12.5px;
@@ -726,6 +748,97 @@ body {
   justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+/* SweetAlert2 Admin Theme Overrides */
+.swal2-container {
+  z-index: 1200 !important;
+}
+
+.adm-swal-popup {
+  border-radius: 16px !important;
+  padding: 22px 24px !important;
+  border: 1px solid var(--adm-border);
+  box-shadow: 0 24px 60px rgba(2, 12, 27, 0.28) !important;
+  font-family: inherit !important;
+}
+
+.adm-swal-title {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: var(--adm-navy) !important;
+  padding: 4px 0 0 !important;
+}
+
+.adm-swal-html {
+  margin: 12px 0 0 !important;
+  font-size: 13.5px !important;
+  color: #334155 !important;
+  text-align: left !important;
+}
+
+.adm-swal-actions {
+  gap: 10px !important;
+  margin-top: 18px !important;
+  flex-wrap: wrap !important;
+}
+
+.adm-swal-toast {
+  border-radius: 12px !important;
+  border: 1px solid var(--adm-border) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.adm-swal-read-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.adm-swal-span-2 {
+  grid-column: 1 / -1;
+}
+
+.adm-swal-read-box {
+  background: #f8fafc;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.adm-swal-read-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--adm-muted);
+  margin-bottom: 4px;
+}
+
+.adm-swal-read-val {
+  font-size: 13px;
+  color: var(--adm-text);
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.adm-swal-read-excerpt {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.55;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+@media (max-width: 639px) {
+  .adm-swal-popup {
+    padding: 16px !important;
+  }
+  .adm-swal-read-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Responsive Breakpoints: Tablet (<= 1099px) & Mobile (<= 767px) */

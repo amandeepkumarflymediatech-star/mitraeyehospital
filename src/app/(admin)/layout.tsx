@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import 'sweetalert2/dist/sweetalert2.min.css';
 import './admin/admin.css';
 
 export const viewport: Viewport = {
